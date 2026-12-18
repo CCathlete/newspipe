@@ -1,0 +1,12 @@
+[
+  {"publisherId": "ecb", "title": "European Central Bank", "provenance": "official-site", "urls": ["https://www.ecb.europa.eu/rss/press.html"]},
+  {"publisherId": "federal-reserve", "title": "Federal Reserve Board", "provenance": "official-site", "urls": ["https://www.federalreserve.gov/feeds/press_all.xml"]},
+  {"publisherId": "bank-of-england", "title": "Bank of England", "provenance": "official-site", "urls": ["https://www.bankofengland.co.uk/rss/news"]},
+  {"publisherId": "financial-times", "title": "Financial Times", "provenance": "curated-list", "urls": ["https://www.ft.com/rss/home"]},
+  {"publisherId": "marketwatch", "title": "MarketWatch", "provenance": "curated-list", "urls": ["https://feeds.content.dowjones.io/public/rss/mw_topstories"]},
+  {"publisherId": "banking-dive", "title": "Banking Dive", "provenance": "curated-list", "urls": ["https://www.bankingdive.com/feeds/news/"]},
+  {"publisherId": "finextra", "title": "Finextra", "provenance": "curated-list", "urls": ["https://www.finextra.com/rss/headlines.aspx"]},
+  {"publisherId": "fierce-healthcare", "title": "Fierce Healthcare", "provenance": "curated-list", "urls": ["https://www.fiercehealthcare.com/rss/xml"]},
+  {"publisherId": "healthcare-dive", "title": "Healthcare Dive", "provenance": "curated-list", "urls": ["https://www.healthcaredive.com/feeds/news/"]},
+  {"publisherId": "stat-news", "title": "STAT News", "provenance": "curated-list", "urls": ["https://www.statnews.com/feed/"]}
+]
