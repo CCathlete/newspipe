@@ -1,25 +1,41 @@
 package newspipe.application.ports
 
-import newspipe.domain.models.{BronzeUnit, Enrichment, RssItem}
+import newspipe.domain.models.{BronzeUnit, FacetValue, RssItem}
+
+final case class AnalysisInput(itemId: String, title: String, body: String, language: String)
+
+final case class DetectedLanguage(code: String, confidence: Double)
 
 trait RssSource:
   def fetch(): List[RssItem]
 
-trait EnrichmentPort:
-  def enrich(item: RssItem, model: String): Either[Throwable, Enrichment]
+trait LanguageDetector:
+  def name: String
+  def version: String
+  def detect(text: String): Either[String, DetectedLanguage]
 
-trait BronzeSink:
-  def write(units: List[BronzeUnit]): Int
+trait Analyzer:
+  def name: String
+  def version: String
+  def analyze(input: AnalysisInput): Either[String, Map[String, FacetValue]]
 
-trait RawPublisher:
-  def publish(items: List[RssItem]): Unit
+trait Summarizer:
+  def name: String
+  def version: String
+  def summarize(title: String, body: String): Either[String, String]
+
+trait BronzeMergeSink:
+  def merge(units: List[BronzeUnit]): Int
+
+trait SilverSink:
+  def normalize(units: List[BronzeUnit]): Int
+
+trait GoldSink:
+  def aggregate(units: List[BronzeUnit]): Int
 
 trait RawConsumer:
   def poll(): List[RssItem]
   def commit(): Unit
-
-trait BronzeMergeSink:
-  def merge(units: List[BronzeUnit]): Int
 
 sealed trait ProbeResult
 
@@ -34,5 +50,3 @@ trait DependencyProbe:
 trait KafkaReadinessProbe extends DependencyProbe
 
 trait ObjectStoreReadinessProbe extends DependencyProbe
-
-trait CliReadinessProbe extends DependencyProbe

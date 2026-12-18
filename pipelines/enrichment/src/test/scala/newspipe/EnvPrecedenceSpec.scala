@@ -17,9 +17,10 @@ class EnvPrecedenceSpec extends AnyFunSpec with Matchers:
       newspipe {
         poll-interval-seconds = 300
         kafka { bootstrap-servers = "localhost:9092", raw-topic = "raw_rss", group-id = "enrichment-group" }
-        bronze { path = "s3a://lakehouse/bronze/news" }
+        bronze { path = "s3a://lakehouse/bronze/enrichment" }
+        silver { path = "s3a://lakehouse/silver/enrichment" }
+        gold { path = "s3a://lakehouse/gold/enrichment" }
         spark { master = "local[*]" }
-        opencode { model = "opencode/test", fallback-models = ["nvidia/fallback-one"], timeout-seconds = 120, workers = 4, max-attempts = 3 }
         s3 {
           endpoint = "http://conf:9000"
           path-style-access = true
@@ -36,35 +37,20 @@ class EnvPrecedenceSpec extends AnyFunSpec with Matchers:
       val env = Env.load(cfg, DotEnv(Map.empty, None))
       env.s3Endpoint shouldBe "http://conf:9000"
       env.groupId shouldBe "enrichment-group"
-      env.opencodeModel shouldBe "opencode/test"
-      env.opencodeTimeoutSeconds shouldBe 120
+      env.bronzePath shouldBe "s3a://lakehouse/bronze/enrichment"
     }
     it("prefers a .env value over the conf file") {
       Env.load(cfg, DotEnv(Map("NEWSPIPE_S3_ENDPOINT" -> "http://dotenv:9000"), None)).s3Endpoint shouldBe "http://dotenv:9000"
     }
-    it("prefers a .env value for the enrichment-only keys") {
-      val env = Env.load(cfg, DotEnv(Map("NEWSPIPE_OPENCODE_MODEL" -> "opencode/from-dotenv", "NEWSPIPE_KAFKA_GROUP_ID" -> "g2"), None))
-      env.opencodeModel shouldBe "opencode/from-dotenv"
-      env.groupId shouldBe "g2"
+    it("reads the storage paths from conf and from .env") {
+      val env = Env.load(cfg, DotEnv(Map("NEWSPIPE_GOLD_PATH" -> "s3a://dotenv/gold"), None))
+      env.silverPath shouldBe "s3a://lakehouse/silver/enrichment"
+      env.goldPath shouldBe "s3a://dotenv/gold"
     }
     it("reads the boolean tier through the same precedence") {
       Env.load(cfg, DotEnv(Map("NEWSPIPE_S3_PATH_STYLE" -> "false"), None)).s3PathStyle shouldBe false
     }
     it("reads the long tier through the same precedence") {
       Env.load(cfg, DotEnv(Map("NEWSPIPE_POLL_INTERVAL_SECONDS" -> "60"), None)).pollIntervalSeconds shouldBe 60L
-    }
-    it("reads the worker and attempt tiers through the same precedence") {
-      val env = Env.load(cfg, DotEnv(Map("NEWSPIPE_OPENCODE_WORKERS" -> "8", "NEWSPIPE_OPENCODE_MAX_ATTEMPTS" -> "5"), None))
-      env.opencodeWorkers shouldBe 8
-      env.opencodeMaxAttempts shouldBe 5
-    }
-    it("reads the fallback model list from the conf file") {
-      Env.load(cfg, DotEnv(Map.empty, None)).opencodeFallbackModels shouldBe List("nvidia/fallback-one")
-    }
-    it("prefers a comma-separated .env fallback list and trims blanks") {
-      Env.load(
-        cfg,
-        DotEnv(Map("NEWSPIPE_OPENCODE_FALLBACK_MODELS" -> "nvidia/a, nvidia/b,, "), None)
-      ).opencodeFallbackModels shouldBe List("nvidia/a", "nvidia/b")
     }
   }

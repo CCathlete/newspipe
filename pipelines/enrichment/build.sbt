@@ -20,6 +20,7 @@ lazy val root = (project in file("."))
       "io.circe" %% "circe-core" % "0.14.10",
       "io.circe" %% "circe-generic" % "0.14.10",
       "io.circe" %% "circe-parser" % "0.14.10",
+      "com.github.pemistahl" % "lingua" % "1.2.2",
       "org.typelevel" %% "cats-effect" % "3.5.4",
       "com.typesafe.scala-logging" %% "scala-logging" % "3.9.5",
       "ch.qos.logback" % "logback-classic" % "1.5.8",

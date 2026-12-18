@@ -4,19 +4,15 @@ import com.typesafe.config.Config
 import newspipe.infrastructure.conf.ConfLoader
 
 import java.nio.file.Paths
-import scala.jdk.CollectionConverters.*
 
 final case class EnvConfig(
     groupId: String,
-    opencodeModel: String,
-    opencodeFallbackModels: List[String],
-    opencodeTimeoutSeconds: Int,
-    opencodeWorkers: Int,
-    opencodeMaxAttempts: Int,
     pollIntervalSeconds: Long,
     kafkaBootstrap: String,
     rawTopic: String,
     bronzePath: String,
+    silverPath: String,
+    goldPath: String,
     sparkMaster: String,
     s3Endpoint: String,
     s3PathStyle: Boolean,
@@ -44,25 +40,15 @@ object Env:
       sys.env.get(key).map(_.toLong).orElse(dot.get(key).map(_.toLong)).getOrElse(fallback)
     def pickBool(key: String, fallback: => Boolean): Boolean =
       sys.env.get(key).map(_.toBoolean).orElse(dot.get(key).map(_.toBoolean)).getOrElse(fallback)
-    def pickList(key: String, fallback: => List[String]): List[String] =
-      sys.env.get(key).orElse(dot.get(key))
-        .map(raw => raw.split(",").toList.map(_.trim).filter(_.nonEmpty))
-        .getOrElse(fallback)
 
     EnvConfig(
       groupId = pick("NEWSPIPE_KAFKA_GROUP_ID", cfg.getString("kafka.group-id")),
-      opencodeModel = pick("NEWSPIPE_OPENCODE_MODEL", cfg.getString("opencode.model")),
-      opencodeFallbackModels = pickList(
-        "NEWSPIPE_OPENCODE_FALLBACK_MODELS",
-        cfg.getStringList("opencode.fallback-models").asScala.toList
-      ),
-      opencodeTimeoutSeconds = pick("NEWSPIPE_OPENCODE_TIMEOUT_SECONDS", cfg.getInt("opencode.timeout-seconds").toString).toInt,
-      opencodeWorkers = pick("NEWSPIPE_OPENCODE_WORKERS", cfg.getInt("opencode.workers").toString).toInt,
-      opencodeMaxAttempts = pick("NEWSPIPE_OPENCODE_MAX_ATTEMPTS", cfg.getInt("opencode.max-attempts").toString).toInt,
       pollIntervalSeconds = pickLong("NEWSPIPE_POLL_INTERVAL_SECONDS", cfg.getLong("poll-interval-seconds")),
       kafkaBootstrap = pick("NEWSPIPE_KAFKA_BOOTSTRAP", cfg.getString("kafka.bootstrap-servers")),
       rawTopic = pick("NEWSPIPE_RAW_TOPIC", cfg.getString("kafka.raw-topic")),
       bronzePath = pick("NEWSPIPE_BRONZE_PATH", cfg.getString("bronze.path")),
+      silverPath = pick("NEWSPIPE_SILVER_PATH", cfg.getString("silver.path")),
+      goldPath = pick("NEWSPIPE_GOLD_PATH", cfg.getString("gold.path")),
       sparkMaster = pick("NEWSPIPE_SPARK_MASTER", cfg.getString("spark.master")),
       s3Endpoint = pick("NEWSPIPE_S3_ENDPOINT", cfg.getString("s3.endpoint")),
       s3PathStyle = pickBool("NEWSPIPE_S3_PATH_STYLE", cfg.getBoolean("s3.path-style-access")),

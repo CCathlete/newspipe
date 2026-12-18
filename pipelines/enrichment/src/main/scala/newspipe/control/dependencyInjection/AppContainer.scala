@@ -1,17 +1,18 @@
 package newspipe.control.dependencyInjection
 
+import newspipe.application.ports.{Analyzer, BronzeMergeSink, GoldSink, LanguageDetector, SilverSink, Summarizer}
 import newspipe.application.services.{EnrichmentService, ReadinessGate}
-import newspipe.infrastructure.bronze.{DeltaMergeSink, HttpObjectStoreReadinessProbe}
+import newspipe.infrastructure.analyzers.{GazetteerEntities, GazetteerGeoArea, KeywordTopics, LeadSummary, LexiconSentiment, LinguaLanguageDetector, RuleUrgency, SimHashFingerprint}
+import newspipe.infrastructure.bronze.{DeltaEnrichmentSink, HttpObjectStoreReadinessProbe}
 import newspipe.infrastructure.env.EnvConfig
+import newspipe.infrastructure.gold.DeltaGoldSink
 import newspipe.infrastructure.kafka.{KafkaRawConsumer, TcpKafkaReadinessProbe}
-import newspipe.infrastructure.llmdataenricher.{OpenCodeCliClient, OpenCodeCliReadinessProbe, OpenCodeModelReadinessProbe}
+import newspipe.infrastructure.silver.DeltaSilverSink
 import org.apache.spark.sql.SparkSession
 
-import java.util.concurrent.TimeUnit
 import scala.concurrent.duration.*
 
 final class AppContainer(env: EnvConfig):
-  private val models: List[String] = env.opencodeModel :: env.opencodeFallbackModels
   val spark: SparkSession = SparkSession.builder()
     .appName("newspipe-enrichment")
     .master(env.sparkMaster)
@@ -22,23 +23,32 @@ final class AppContainer(env: EnvConfig):
     .config("spark.hadoop.fs.s3a.access.key", env.s3AccessKey)
     .config("spark.hadoop.fs.s3a.secret.key", env.s3SecretKey)
     .getOrCreate()
-  val consumer = new KafkaRawConsumer(env.kafkaBootstrap, env.rawTopic, env.groupId)
-  val enrich = new OpenCodeCliClient(FiniteDuration(env.opencodeTimeoutSeconds, TimeUnit.SECONDS))
-  val sink = new DeltaMergeSink(spark, env.bronzePath)
-  val service = new EnrichmentService(consumer, enrich, sink, models, env.opencodeWorkers, env.opencodeMaxAttempts)
+
+  val consumer: KafkaRawConsumer = new KafkaRawConsumer(env.kafkaBootstrap, env.rawTopic, env.groupId)
+  val detector: LanguageDetector = new LinguaLanguageDetector
+  val summarizer: Summarizer = new LeadSummary()
+  val analyzers: List[Analyzer] = List(
+    new KeywordTopics(),
+    new LexiconSentiment(),
+    new RuleUrgency(),
+    new GazetteerEntities(),
+    new GazetteerGeoArea(),
+    new SimHashFingerprint()
+  )
+  val bronze: BronzeMergeSink = new DeltaEnrichmentSink(spark, env.bronzePath)
+  val silver: SilverSink = new DeltaSilverSink(spark, env.silverPath)
+  val gold: GoldSink = new DeltaGoldSink(spark, env.silverPath, env.goldPath)
+  val service: EnrichmentService = new EnrichmentService(consumer, detector, analyzers, summarizer, bronze, silver, gold)
   val readiness: ReadinessGate = new ReadinessGate(
     List(
       new TcpKafkaReadinessProbe(env.kafkaBootstrap, 3000),
-      new HttpObjectStoreReadinessProbe(env.s3Endpoint, env.s3Bucket, 3000),
-      new OpenCodeCliReadinessProbe("opencode"),
-      new OpenCodeModelReadinessProbe(models, FiniteDuration(30, TimeUnit.SECONDS))
+      new HttpObjectStoreReadinessProbe(env.s3Endpoint, env.s3Bucket, 3000)
     ),
     maxWait = 60.seconds,
     interval = 2.seconds,
-    sleep = d => Thread.sleep(d.toMillis)
+    sleep = duration => Thread.sleep(duration.toMillis)
   )
 
   def close(): Unit =
-    service.close()
     consumer.close()
     spark.stop()

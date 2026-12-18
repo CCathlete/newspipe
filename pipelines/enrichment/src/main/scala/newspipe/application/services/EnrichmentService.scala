@@ -1,66 +1,65 @@
 package newspipe.application.services
 
 import com.typesafe.scalalogging.LazyLogging
-import newspipe.application.ports.{BronzeMergeSink, EnrichmentPort, RawConsumer}
-import newspipe.domain.models.{BronzeUnit, Enrichment, RssItem}
+import newspipe.application.ports.*
+import newspipe.domain.models.{BronzeUnit, Enrichment, FacetValue, RssItem, Term}
+import newspipe.domain.valueObjects.Language
 
 import java.time.Instant
-import java.util.concurrent.{ExecutorService, Executors, TimeUnit}
-import scala.annotation.tailrec
-import scala.concurrent.duration.*
-import scala.concurrent.{Await, ExecutionContext, Future}
+import scala.util.Try
 
-/** What one poll produced: rows merged, items enriched, items dropped. */
 final case class PollReport(merged: Int, enriched: Int, failed: Int)
 
 final class EnrichmentService(
     consumer: RawConsumer,
-    enrich: EnrichmentPort,
-    sink: BronzeMergeSink,
-    models: List[String],
-    workers: Int,
-    maxAttempts: Int
+    detector: LanguageDetector,
+    analyzers: List[Analyzer],
+    summarizer: Summarizer,
+    bronze: BronzeMergeSink,
+    silver: SilverSink,
+    gold: GoldSink
 ) extends LazyLogging:
-  private val RetryPauseMillis: Long = 2000L
-  private val chain: List[String] =
-    val configured: List[String] = models.map(_.trim).filter(_.nonEmpty).distinct
-    if configured.isEmpty then throw new IllegalArgumentException("no enrichment model configured")
-    else configured
-  private val pool: ExecutorService = Executors.newFixedThreadPool(math.max(1, workers))
-  private given ExecutionContext = ExecutionContext.fromExecutorService(pool)
+  private val MaxTextLength: Int = 20000
 
-  def close(): Unit =
-    pool.shutdown()
-    pool.awaitTermination(30, TimeUnit.SECONDS)
-    ()
-
-  /** Batches the poll across at most `workers` threads. Await uses Duration.Inf
-    * because every task is bounded: maxAttempts times the per-item timeout. */
   def runOnce(now: Instant): PollReport =
-    val items = consumer.poll()
-    val futures: List[Future[Either[Throwable, Enrichment]]] =
-      items.map(item => Future(attempt(item)))
-    val results: List[Either[Throwable, Enrichment]] =
-      Await.result(Future.sequence(futures), Duration.Inf)
-    val paired = items.zip(results)
-    val units: List[BronzeUnit] = paired.collect { case (it, Right(en)) => BronzeUnit.fromRss(it, en, now) }
-    val failed: Int = paired.count(_._2.isLeft)
-    val merged: Int = sink.merge(units)
+    val items: List[RssItem] = consumer.poll().distinctBy(item => BronzeUnit.idFor(item))
+    val units: List[BronzeUnit] = items.flatMap(item => enrich(item, now).toOption)
+    val merged: Int = bronze.merge(units)
+    val normalized: Int = silver.normalize(units)
+    val aggregated: Int = gold.aggregate(units)
     consumer.commit()
+    val failed: Int = items.size - units.size
+    logger.info("poll wrote bronze=" + merged + " silver=" + normalized + " gold=" + aggregated + " failed=" + failed)
     PollReport(merged, units.size, failed)
 
-  private def attempt(item: RssItem): Either[Throwable, Enrichment] =
-    val total: Int = math.max(1, maxAttempts)
-    @tailrec
-    def loop(remaining: Int): Either[Throwable, Enrichment] =
-      val used: Int = total - remaining
-      val attemptNo: Int = used + 1
-      val model: String = chain(used % chain.size)
-      enrich.enrich(item, model) match
-        case Right(en) => Right(en)
-        case Left(err) if remaining > 1 =>
-          logger.warn(s"enrichment attempt $attemptNo of $total failed for ${item.link} with $model: ${err.getMessage}")
-          Thread.sleep(RetryPauseMillis)
-          loop(remaining - 1)
-        case Left(err) => Left(err)
-    loop(total)
+  private def enrich(item: RssItem, now: Instant): Either[String, BronzeUnit] =
+    val text: String = truncate(item.title + "\n" + item.description)
+    detector.detect(text).map { language =>
+      val input: AnalysisInput = AnalysisInput(BronzeUnit.idFor(item), item.title, text, language.code)
+      val results: List[(String, Either[String, Map[String, FacetValue]])] =
+        analyzers.map(analyzer => analyzer.name -> safe(analyzer.name)(analyzer.analyze(input)))
+      val summary: Either[String, String] = safe(summarizer.name)(summarizer.summarize(item.title, text))
+      val facets: Map[String, FacetValue] =
+        results.collect { case (_, Right(values)) => values }.foldLeft(Map.empty[String, FacetValue])(_ ++ _)
+      val diagnostics: List[Term] =
+        results.collect { case (_, Left(error)) => Term(error, 1.0) } ++ summary.left.toOption.map(error => Term(error, 1.0)).toList
+      val versions: Map[String, String] =
+        (analyzers.map(analyzer => analyzer.name -> analyzer.version) ++ Map(detector.name -> detector.version, summarizer.name -> summarizer.version)).toMap
+      val base: Map[String, FacetValue] =
+        facets ++ Map(
+          "language" -> FacetValue.Text(language.code),
+          "language-confidence" -> FacetValue.Number(language.confidence)
+        )
+      val withDiagnostics: Map[String, FacetValue] =
+        if diagnostics.isEmpty then base else base + ("diagnostics" -> FacetValue.Terms(diagnostics))
+      BronzeUnit.fromRss(item, Enrichment(Language(language.code), summary.getOrElse(item.title), withDiagnostics, versions, now), now)
+    }
+
+  private def truncate(text: String): String =
+    if text.length <= MaxTextLength then text else text.take(MaxTextLength)
+
+  private def safe[A](name: String)(value: => Either[String, A]): Either[String, A] =
+    Try(value).toEither match
+      case Right(Right(result)) => Right(result)
+      case Right(Left(error)) => Left(name + ": " + error)
+      case Left(error) => Left(name + ": " + error.getClass.getSimpleName + ": " + Option(error.getMessage).getOrElse("no message"))
