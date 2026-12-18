@@ -22,13 +22,13 @@ state of dev never receive the same number.
 
 ```sh
 python3 .LLMDD/tools/next-spec-id.py --kind bug
-python3 .LLMDD/tools/next-spec-id.py --kind feature --prefix bugfix-feature-
+python3 .LLMDD/tools/next-spec-id.py --kind feature --prefix fix-
 python3 .LLMDD/tools/next-spec-id.py --kind feature --dry-run
 python3 .LLMDD/tools/next-spec-id.py --check
 ```
 
 `--kind` prints the id and bumps the counter. `--prefix` chooses the id
-lead, so a bug or bugs fix prints `bugfix-feature-<n>-` from the feature
+lead, so a bug or bugs fix prints `fix-<n>-` from the feature
 sequence. `--dry-run` prints without writing. `--check` never writes and
 fails on a duplicate serial, on an artifact directory with no matching
 spec file, or on a counter behind a serial present in the tree.

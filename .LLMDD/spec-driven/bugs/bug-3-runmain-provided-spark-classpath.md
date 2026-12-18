@@ -4,6 +4,8 @@
 - Created: 2026-10-11
 - Resolved: -
 - Bug ID: bug-3-runmain-provided-spark-classpath
+- Parent story: feat-1 / fix-accept-bare-label-aliases
+- Work item: Pending
 - Related features: -
 
 ## Bug detail

@@ -7,7 +7,7 @@ Allocates bug and feature serials from a plain-text counter plus every git
 ref, so ids stay unique per repository across branches and clones.
 
 CLI:
-    next-spec-id.py --kind bug|feature [--dry-run] [--prefix bugfix-feature]
+    next-spec-id.py --kind bug|feature [--dry-run] [--prefix fix]
     next-spec-id.py --check
 
 Exit 0: clean, or an id printed. Exit 1: check violation. Exit 2: usage
@@ -35,12 +35,12 @@ SPEC_DIRS: dict[str, str] = {
     "bug": ".LLMDD/spec-driven/bugs",
     "feature": ".LLMDD/spec-driven/features",
 }
-FEATURE_PREFIXES: Sequence[str] = ("feat-", "bugfix-feature-")
+FEATURE_PREFIXES: Sequence[str] = ("feat-", "fix-")
 BUG_PREFIX: str = "bug-"
 REF_NAMESPACES: Sequence[str] = ("refs/heads/", "refs/remotes/")
 SKIP_DIRS: Sequence[str] = ("templates",)
 BUG_RE: re.Pattern[str] = re.compile(r"^bug-(\d+)-")
-FEATURE_RE: re.Pattern[str] = re.compile(r"^(?:feat|bugfix-feature)-(\d+)-")
+FEATURE_RE: re.Pattern[str] = re.compile(r"^(?:feat|fix)-(\d+)-")
 COUNTER_RE: re.Pattern[str] = re.compile(r"^(bug|feature)=(\d+)\s*$")
 
 
@@ -286,7 +286,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--kind", choices=["bug", "feature"], help="Which sequence to draw from.")
     parser.add_argument("--dry-run", action="store_true", help="Print the id without writing the counter.")
-    parser.add_argument("--prefix", help="Id prefix for this run, for example bugfix-feature-.")
+    parser.add_argument("--prefix", help="Id prefix for this run, for example fix-.")
     parser.add_argument("--check", action="store_true", help="Report numbering violations and exit non-zero.")
     args: argparse.Namespace = parser.parse_args(argv)
     return args

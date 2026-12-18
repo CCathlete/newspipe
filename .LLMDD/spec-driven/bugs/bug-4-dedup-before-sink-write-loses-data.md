@@ -4,7 +4,9 @@
 - Created: 2026-10-11
 - Resolved: 2026-10-19
 - Bug ID: bug-4-dedup-before-sink-write-loses-data
-- Related features: bugfix-feature-5-split-standalone-pipelines
+- Parent story: feat-1 / fix-split-standalone-pipelines
+- Work item: Pending
+- Related features: fix-5-split-standalone-pipelines
 
 ## Bug detail
 
@@ -35,7 +37,7 @@ Environment: repo checkout, `src/main/scala/newspipe/application/services/Ingest
 
 ## Resolution status
 
-Resolved 2026-10-19 by bugfix-feature-5-split-standalone-pipelines
+Resolved 2026-10-19 by fix-5-split-standalone-pipelines
 (commit 6185bf5).
 
 ## Fix summary (Resolved only)

@@ -20,7 +20,7 @@ text counter file, rewiring the two spec skills onto the tool, the tensor
 rule that makes allocation tool-only, and `init-repo` resetting the
 counter. Scope out: approval tokens (they are per-change expiring grants
 validated by id, not a sequence), migrating existing ids, and changing
-the `bug-<n>-` / `feat-<n>-` / `bugfix-feature-<n>-` id shapes.
+the `bug-<n>-` / `feat-<n>-` / `fix-<n>-` id shapes.
 
 The fix is placement, not storage: a counter committed to a branch is
 itself branch-scoped and reproduces the collision. sqlite is strictly
@@ -54,7 +54,7 @@ so no file under `.LLMDD/spec-driven/bugs/` is closed by it.
    `refs/heads` and `refs/remotes`, so two branches cut from the same
    commit receive different numbers.
 3. The counter is plain text at `.LLMDD/spec-driven/ids.txt` with one
-   `kind=<n>` line for `bug` and `feature`; `bugfix-feature` shares the
+   `kind=<n>` line for `bug` and `feature`; `fix` shares the
    `feature` sequence; a missing counter is seeded from existing spec
    filenames, so no repo needs migration.
 4. The tool is repo-agnostic: the root is derived from `__file__`, no
@@ -62,7 +62,7 @@ so no file under `.LLMDD/spec-driven/bugs/` is closed by it.
    name is assumed.
 5. `--dry-run` prints the id without writing; `--check` never writes.
 6. `--check` exits 1 naming the offending files when two bug serials
-   collide, when two feature serials collide (counting `bugfix-feature-*`
+   collide, when two feature serials collide (counting `fix-*`
    in the feature sequence), when a `.LLMDD/DTRS/<name>` or
    `.LLMDD/ITRS/<name>` directory has no matching spec file, or when the
    counter is lower than a serial present in the tree.

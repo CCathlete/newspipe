@@ -4,13 +4,15 @@
 - Created: 2026-10-11
 - Resolved: 2026-10-11
 - Bug ID: bug-2-scala-layer-layout
+- Parent story: feat-1 / fix-scala-layer-layout
+- Work item: Pending
 - Related features: -
 
 ## Bug detail
 
 Symptoms: the newspipe Scala tree violates the layer layout demands in
 `.opencode/instructions/llmdd/architecture.md` (`LAYER_LAYOUT`,
-`NO_LAYER_ROOT_FILES`, `ENV_ADAPTER`) in four ways. bugfix-feature-2
+`NO_LAYER_ROOT_FILES`, `ENV_ADAPTER`) in four ways. fix-2
 (checklist plus build.sbt comments, commit 49ae49b) documented the layout
 but changed zero production files, so the violations stand.
 
@@ -41,7 +43,7 @@ Resolved in 1fe3e25.
 
 ## Fix summary (Resolved only)
 
-V2 layer partition per bugfix-feature-3-scala-layer-layout (cu-001..cu-008): models split plus GeoArea/Urgency opaque types, ports moved to application/ports, one infra folder per port plus env/Env singleton with eight NEWSPIPE_* overrides, AppContainer DI plus thin entryPoint/Main. Fix commit: 1fe3e25.
+V2 layer partition per fix-3-scala-layer-layout (cu-001..cu-008): models split plus GeoArea/Urgency opaque types, ports moved to application/ports, one infra folder per port plus env/Env singleton with eight NEWSPIPE_* overrides, AppContainer DI plus thin entryPoint/Main. Fix commit: 1fe3e25.
 
 ## Tests proving resolution (Resolved only)
 

@@ -4,6 +4,8 @@
 - Created: 2026-10-18
 - Resolved: -
 - Bug ID: bug-7-session-permissions-autoaccept-nullifies-ask
+- Parent story: feat-8 / fix-enforce-advisor-read-only-approval
+- Work item: Pending
 
 ## Bug detail
 

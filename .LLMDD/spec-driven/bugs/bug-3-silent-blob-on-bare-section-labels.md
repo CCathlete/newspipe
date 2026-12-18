@@ -4,6 +4,8 @@
 - Created: 2026-10-10
 - Resolved: 2026-10-18
 - Bug ID: bug-3-silent-blob-on-bare-section-labels
+- Parent story: feat-1 / fix-accept-bare-label-aliases
+- Work item: Pending
 
 ## Bug detail
 
@@ -74,9 +76,9 @@ this repo rather than inferred from the commit message.
 
 ## Fix summary (Resolved only)
 
-Fixing commit: `93d2cc8` ("bugfix-feature-3/cu-001: accept bare
+Fixing commit: `93d2cc8` ("fix-3/cu-001: accept bare
 section-label aliases in inline splitting (bug-3)"). Spec:
-`bugfix-feature-3-accept-bare-label-aliases`.
+`fix-3-accept-bare-label-aliases`.
 
 `CU.sectionLabels` (domain) gained a bare, colon-less alias per component
 key, with the colon form listed first and canonical.

@@ -4,6 +4,8 @@
 - Created: 2026-10-29
 - Resolved: -
 - Bug ID: bug-14-readiness-gate-ignores-wall-clock
+- Parent story: feat-10 / fix-enrichment-stdin-and-model-fallbacks
+- Work item: Pending
 
 ## Bug detail
 

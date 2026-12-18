@@ -19,12 +19,12 @@
 - `<n>` comes from the allocator, never from a directory scan. Run
   `python3 .LLMDD/tools/next-spec-id.py --kind feature` from the repo root
   and use the id it prints. For a bug or bugs fix, also pass
-  `--prefix bugfix-feature-` and the tool prints
-  `bugfix-feature-<n>-`. The tool reads the counter and every git ref, so
+  `--prefix fix-` and the tool prints
+  `fix-<n>-`. The tool reads the counter and every git ref, so
   two branches never receive the same serial. Never reuse a number.
 - `<short-name>` is kebab-case, imperative, at most six words.
 
-The bugfix feature serial shares the feature sequence, exactly as the
+The fix phase serial shares the feature sequence, exactly as the
 rules section below already requires.
 ``` Prove: `grep -c "highest existing" .LLMDD/skills/feature/SKILL.md` prints 0.
 3. Update the frontmatter description of .LLMDD/skills/bug/SKILL.md and .LLMDD/skills/feature/SKILL.md so the serial is described as allocated by next-spec-id.py and unique per repository across branches, replacing the wording that describes a directory scan: ```yaml
@@ -33,7 +33,7 @@ description: Create a new spec-driven bug file under .LLMDD/spec-driven/bugs/ wi
 ```
 ---
 name: feature
-description: Create a new spec-driven feature file under .LLMDD/spec-driven/features/ with a serial feat-<n>-<name> id (bugfix-feature-<n>-<name> for bug or bugs fixes) allocated by .LLMDD/tools/next-spec-id.py and unique per repository across branches, motivation synopsis, implementation status, acceptance criteria and tests. Use whenever a new feature is scoped in LLMDD v9.
+description: Create a new spec-driven feature file under .LLMDD/spec-driven/features/ with a serial feat-<n>-<name> id (fix-<n>-<name> for bug or bugs fixes) allocated by .LLMDD/tools/next-spec-id.py and unique per repository across branches, motivation synopsis, implementation status, acceptance criteria and tests. Use whenever a new feature is scoped in LLMDD v9.
 ``` Prove: `grep -c "highest existing" .LLMDD/skills/bug/SKILL.md .LLMDD/skills/feature/SKILL.md` prints two lines that both read 0, and `grep -c "next-spec-id.py" .LLMDD/skills/bug/SKILL.md .LLMDD/skills/feature/SKILL.md` prints two non-zero counts.
 4. Create this repository's counter at .LLMDD/spec-driven/ids.txt with the exact content below, seeded from the existing spec tree: ```text
 bug=5

@@ -4,6 +4,8 @@
 - Created: 2026-10-20
 - Resolved: -
 - Bug ID: bug-9-opencode-hangs-on-piped-stdin
+- Parent story: feat-10 / fix-enrichment-stdin-and-model-fallbacks
+- Work item: Pending
 
 ## Bug detail
 

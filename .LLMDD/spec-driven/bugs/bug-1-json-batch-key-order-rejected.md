@@ -4,6 +4,8 @@
 - Created: 2026-10-09
 - Resolved: 2026-10-10
 - Bug ID: bug-1-json-batch-key-order-rejected
+- Parent story: feat-1 / fix-compiler-parsing-and-layout
+- Work item: Pending
 
 ## Bug detail
 
@@ -68,7 +70,7 @@ batch authors must obey an undocumented ordering rule.
 ## Resolution status
 
 Resolved. Fix merged in commit `078c65b`
-(`Fix: itr-compiler batch parsing + CU layout (bugfix-feature-2, waves 1-3
+(`Fix: itr-compiler batch parsing + CU layout (fix-2, waves 1-3
 consolidated)`, cu-001); proving tests below green on 2026-10-10.
 
 ## Fix summary (Resolved only)

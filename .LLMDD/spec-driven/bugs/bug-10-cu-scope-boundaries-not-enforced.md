@@ -4,6 +4,8 @@
 - Created: 2026-10-18
 - Resolved: -
 - Bug ID: bug-10-cu-scope-boundaries-not-enforced
+- Parent story: feat-9 / fix-enforce-cu-boundaries
+- Work item: Pending
 
 ## Bug detail
 
@@ -30,7 +32,7 @@ validator also has no allowlist concept: scope is inferred from prose
 paths inside step bodies rather than from an explicit declaration.
 
 **Gap 2 — the no-touch lists in practice are unmatchable prose.** The
-shipped frames for bugfix-feature-5 lean on exactly the exclusions a
+shipped frames for fix-5 lean on exactly the exclusions a
 simple Coder is most likely to violate:
 
 ```
@@ -79,7 +81,7 @@ python3 .LLMDD/tools/validate-steps.py /tmp/opencode/batch.json
 # ACTUAL:   PASS cu-bad, exit 0 - F4 tests substring presence, never parses
 
 # Gap 2 - the real frames' most important exclusions are not paths
-grep -h "Do NOT touch:" .LLMDD/ITRS/bugfix-feature-5-*/cu-*/IMPLEMENTATION_STEPS.itr \
+grep -h "Do NOT touch:" .LLMDD/ITRS/fix-5-*/cu-*/IMPLEMENTATION_STEPS.itr \
   | grep -oE "any [A-Za-z ]+"
 # ACTUAL: "any Scala source", "any Python tool",
 #   "any ITR frame or feedback file" - unmatchable
@@ -139,7 +141,7 @@ verification call issued it and no file was created. `--check` exits 0
 (ahead-of-tree is safe), but the sequence skips 9.
 
 Remediation direction (not a design decision — for a future
-bugfix-feature): make scope a declared, parsed structure rather than
+fix): make scope a declared, parsed structure rather than
 prose. (1) Give each CU an explicit machine-readable allowlist — the set
 of paths it may write — replacing path inference from step prose.
 (2) Parse the `Do NOT touch:` list into the same path vocabulary and

@@ -4,6 +4,8 @@
 - Created: 2026-10-10
 - Resolved: -
 - Bug ID: bug-4-layer-layout-demands-violated
+- Parent story: feat-1 / fix-split-standalone-pipelines
+- Work item: Pending
 
 ## Bug detail
 
@@ -45,7 +47,7 @@ organically (shared `filesystem` adapter, helper folders `parsers`/`database`,
 never implemented). Nothing enforces the layout (no compiler/dtr-builder
 check), so drift was silent.
 
-Impact: new CUs drafted against the demands (e.g. `bugfix-feature-2`, whose
+Impact: new CUs drafted against the demands (e.g. `fix-2`, whose
 coordinates reference the new-structure keys) target files/keys that do not
 exist yet; every structural CU pays a relocation tax until the layout is fixed.
 

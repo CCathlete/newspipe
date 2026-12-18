@@ -4,6 +4,8 @@
 - Created: 2026-10-16
 - Resolved: 2026-10-18
 - Bug ID: bug-5-advisor-writes-without-approval
+- Parent story: feat-10 / fix-enrichment-consumer-poll-contract
+- Work item: Pending
 
 ## Bug detail
 
@@ -58,7 +60,7 @@ it does NOT assert that the Advisor is technically prevented from writing.
 
 ## Fix summary (Resolved only)
 
-Shipped by bugfix-feature-5-enforce-advisor-read-only-approval. Fixing
+Shipped by fix-5-enforce-advisor-read-only-approval. Fixing
 commits: `d220b97` (waves 1+2, cu-001 + cu-002), `028e045` (prep,
 cu-003 + cu-004), `d6d1c2e` (wave 2, cu-004), spec in `eaaba1f`.
 

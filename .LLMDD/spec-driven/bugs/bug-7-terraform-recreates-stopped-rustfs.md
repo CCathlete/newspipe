@@ -4,6 +4,8 @@
 - Created: 2026-10-20
 - Resolved: 2026-10-20
 - Bug ID: bug-7-terraform-recreates-stopped-rustfs
+- Parent story: feat-8 / fix-enforce-advisor-read-only-approval
+- Work item: Pending
 
 ## Bug detail
 

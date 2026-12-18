@@ -4,6 +4,8 @@
 - Created: 2026-10-19
 - Resolved: -
 - Bug ID: bug-11-final-wave-never-commits-off-by-one-wave-number
+- Parent story: Unassigned (legacy bug)
+- Work item: Pending
 
 ## Bug detail
 

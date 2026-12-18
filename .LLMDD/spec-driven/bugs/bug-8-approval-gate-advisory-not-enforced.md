@@ -4,6 +4,8 @@
 - Created: 2026-10-18
 - Resolved: -
 - Bug ID: bug-8-approval-gate-advisory-not-enforced
+- Parent story: feat-8 / fix-enforce-advisor-read-only-approval
+- Work item: Pending
 
 ## Bug detail
 
@@ -70,7 +72,7 @@ bug-10 (CU scope boundaries unenforced), bug-5 (Resolved — the mechanism
 exists and is followed in practice).
 
 Remediation direction (not a design decision - for a future
-bugfix-feature): move the gate out-of-band of the model. A `pre-commit`
+fix): move the gate out-of-band of the model. A `pre-commit`
 hook that refuses any staged change to git-tracked files unless a
 matching unexpired token covers those paths converts "the advisor was
 supposed to ask" into "the commit is impossible without a token". A CI

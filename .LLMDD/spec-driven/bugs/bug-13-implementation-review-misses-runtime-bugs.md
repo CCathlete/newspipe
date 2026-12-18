@@ -4,6 +4,8 @@
 - Created: 2026-10-24
 - Resolved: 2026-10-24
 - Bug ID: bug-13-implementation-review-misses-runtime-bugs
+- Parent story: feat-9 / fix-boundary-correction-and-review
+- Work item: Pending
 
 ## Bug detail
 
@@ -39,4 +41,4 @@ Enhanced `.LLMDD/tools/skill-check.py` to enforce deterministic execution of all
 - Forces reading entire skill file, executing each step completely, verifying outputs
 - Added `--print-prompt`, `--plan`, `--enforce` modes for deterministic execution
 
-This ensures implementation reviews follow the skill steps exactly and catch issues like missing imports, untested code paths, etc. Fix committed in bugfix-feature-14.
+This ensures implementation reviews follow the skill steps exactly and catch issues like missing imports, untested code paths, etc. Fix committed in fix-14.

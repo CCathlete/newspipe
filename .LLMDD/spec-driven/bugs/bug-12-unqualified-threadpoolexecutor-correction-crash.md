@@ -4,6 +4,8 @@
 - Created: 2026-10-24
 - Resolved: 2026-10-24
 - Bug ID: bug-12-unqualified-threadpoolexecutor-correction-crash
+- Parent story: feat-9 / fix-boundary-correction-and-review
+- Work item: Pending
 
 ## Bug detail
 
@@ -29,7 +31,7 @@ The correction pass should run without crashing. If breaches occur, it should at
 
 ## Fix summary
 
-Fixed in `.LLMDD/tools/run-waves.py` line ~2013: changed `with ThreadPoolExecutor(max_workers=1) as cpool:` to `with concurrent.futures.ThreadPoolExecutor(max_workers=1) as cpool:`. Verified with `ast.parse` - no errors. Fix committed in bugfix-feature-14.
+Fixed in `.LLMDD/tools/run-waves.py` line ~2013: changed `with ThreadPoolExecutor(max_workers=1) as cpool:` to `with concurrent.futures.ThreadPoolExecutor(max_workers=1) as cpool:`. Verified with `ast.parse` - no errors. Fix committed in fix-14.
 
 ## Proving tests
 

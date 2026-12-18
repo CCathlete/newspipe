@@ -4,6 +4,8 @@
 - Created: 2026-10-11
 - Resolved: 2026-10-16
 - Bug ID: bug-6-opencode-timeout-not-enforced
+- Parent story: feat-1 / fix-enforce-opencode-timeout
+- Work item: Pending
 - Related features: -
 
 ## Bug detail

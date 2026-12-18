@@ -1,0 +1,36 @@
+# Build / tooling artifacts
+*.class
+*.tasty
+*.log
+hs_err_pid*
+**/.metals
+**/.bloop
+**/.bsp
+**/target
+**/__pycache__
+**/*.env.*
+**/*.env
+**/output
+**/input
+
+# Assembled fat JARs and tool binaries (published as releases, not tracked)
+/tools/hypothesis-engine.jar
+/tools/dtr-builder
+/tools/itr-compiler
+
+CU_*_IMPLEMENTATION_STEPS*.itr
+**/IMPLEMENTATION_STEPS.itr
+
+# Wave-runner execution outputs: runtime-only per-run state, never tracked
+ITRS/*.convergence.json
+ITRS/*.logs/
+ITRS/*.feedback/
+*.convergence.json
+*.logs/
+*.feedback/
+
+# Approvals: standing tokens only
+/approvals/*
+!/approvals/.gitkeep
+!/approvals/git-global.json
+!/approvals/llmdd-workspace.json

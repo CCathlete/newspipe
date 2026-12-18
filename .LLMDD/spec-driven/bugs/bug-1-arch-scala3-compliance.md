@@ -4,7 +4,9 @@
 - Created: 2026-10-10
 - Resolved: 2026-10-19
 - Bug ID: bug-1-arch-scala3-compliance
-- Related features: bugfix-feature-2-arch-scala3-compliance
+- Parent story: feat-1 / fix-compiler-parsing-and-layout
+- Work item: Pending
+- Related features: fix-2-arch-scala3-compliance
 
 ## Bug detail
 
@@ -49,7 +51,7 @@ cross-version dependency choices could accumulate technical debt.
 
 ## Resolution status
 
-Resolved 2026-10-19 by bugfix-feature-2-arch-scala3-compliance
+Resolved 2026-10-19 by fix-2-arch-scala3-compliance
 (commit 49ae49b), its two CUs converged with zero escalations.
 
 ## Fix summary (Resolved only)

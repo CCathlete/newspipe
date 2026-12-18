@@ -15,6 +15,6 @@ ARCH.NO_LAYER_ROOT_FILES=HARD_FAIL. No source file sits directly in a layer root
 ARCH.ENV_ADAPTER=infrastructure/env is the Env adapter. Env.load resolves configuration. After this feature it consults the process environment first, then the discovered .env, then application.conf.
 ARCH.SEVERITY=Every CU in this ITR is implicitly SEVERITY:CRITICAL. A stub, a missing feature, or a DIP violation is a hard fail. Report and stop.
 ARCH.SCALA=This is Scala 3.3.4. Significant indentation syntax, no braces for blocks. Match the surrounding file style exactly.
-ARCH.STANDALONE=bugfix-feature-5 criterion 4 stands: the two pipeline trees reference only their own files. No shared module. Code duplicated across trees is correct, not a defect.
+ARCH.STANDALONE=fix-5 criterion 4 stands: the two pipeline trees reference only their own files. No shared module. Code duplicated across trees is correct, not a defect.
 ARCH.BRONZE_IS_RAW=Bronze lands what arrives, unfiltered. Do not reject, coerce, normalise or drop enrichment values at the sink. Filtering and vocabulary normalisation are silver-layer concerns and are out of scope for every CU here.
 ARCH.OUT_OF_SCOPE=Silver, gold, deduplication, taxonomy and the launcher executable are not addressed by any CU in this ITR.

@@ -4,6 +4,8 @@
 - Created: 2026-10-11
 - Resolved: 2026-10-11
 - Bug ID: bug-5-enrichment-batch-exceeds-max-poll-interval
+- Parent story: feat-10 / fix-enrichment-consumer-poll-contract
+- Work item: Pending
 - Related features: -
 
 ## Bug detail
@@ -40,7 +42,7 @@ Resolved in f118337.
 
 `max.poll.interval.ms=3600000` plus `max.poll.records=20` in
 `KafkaRawConsumer.props` (manual commits retained), per
-bugfix-feature-6-enrichment-consumer-poll-contract. Fix commit: f118337. Suggested direction: set `max.poll.interval.ms` to cover a full
+fix-6-enrichment-consumer-poll-contract. Fix commit: f118337. Suggested direction: set `max.poll.interval.ms` to cover a full
 batch (e.g. 3600000) and/or `max.poll.records` to bound batch cost, so a
 slow batch commits instead of looping; longer term, parallelize per-item
 enrichment or commit incrementally with interim polls.

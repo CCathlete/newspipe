@@ -218,7 +218,7 @@ ingestion half had already been proven by the wave-8 run.
     `http://localhost:9000`; both are read from configuration rather than
     hardcoded, so a different store is reachable without a code change.
 11. Both pipelines remain standalone: `grep` proves neither tree references
-    the other, mirroring bugfix-feature-5 criterion 4.
+    the other, mirroring fix-5 criterion 4.
 12. `sbt compile` and `sbt test` exit 0 in both `pipelines/ingestion` and
     `pipelines/enrichment`.
 13. Neither tree contains `src/main/resources/application.conf`; both read
