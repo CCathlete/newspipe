@@ -55,3 +55,6 @@ nohup.out
 .LLMDD/ITRS/*/*.feedback/
 .LLMDD/ITRS/*/*.logs/
 .LLMDD/ITRS/*/*.convergence.json
+
+# hypothesis-engine runtime ledger
+ledger.db
