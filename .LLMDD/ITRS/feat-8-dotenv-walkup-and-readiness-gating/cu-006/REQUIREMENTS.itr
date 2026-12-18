@@ -1,3 +1,0 @@
-# REQUIREMENTS: cu-006
-
-Mirror cu-005 into the enrichment tree. The enrichment EnvConfig differs: no feeds, and it carries groupId, opencodeModel and opencodeTimeoutSeconds. Only the precedence tiers and the object-store fields are shared.

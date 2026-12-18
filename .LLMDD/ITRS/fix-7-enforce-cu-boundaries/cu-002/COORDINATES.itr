@@ -1,4 +1,0 @@
-# COORDINATES: cu-002
-
-FILE..LLMDD/tools/run-waves.py.
-CODEX..LLMDD/tools/run-waves.py=FUNCTION:def run_coder.

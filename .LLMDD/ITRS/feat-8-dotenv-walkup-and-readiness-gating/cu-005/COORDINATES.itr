@@ -1,9 +1,0 @@
-# COORDINATES: cu-005
-
-CODEX.pipelines/ingestion/src/main/scala/newspipe/infrastructure/env/Env.scala=OBJECT:Env
-CODEX.pipelines/ingestion/src/main/scala/newspipe/infrastructure/env/Env.scala=FUNCTION:load:EnvConfig
-TYPE.newspipe.infrastructure.env.EnvConfig
-REL.newspipe.infrastructure.env.Env->newspipe.infrastructure.conf.ConfLoader (new)
-REL.newspipe.infrastructure.env.Env->newspipe.infrastructure.env.DotEnv
-
-#

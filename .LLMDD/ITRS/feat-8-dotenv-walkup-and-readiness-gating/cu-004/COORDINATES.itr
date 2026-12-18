@@ -1,7 +1,0 @@
-# COORDINATES: cu-004
-
-FILE.pipelines/enrichment/src/main/resources/application.conf (deletion)
-TYPE.newspipe.infrastructure.conf.ConfLoader (new)
-REL.newspipe.infrastructure.conf.ConfLoader->com.typesafe.config.ConfigFactory
-
-#

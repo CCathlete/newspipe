@@ -1,3 +1,0 @@
-# REQUIREMENTS: cu-005
-
-Point Env at the external configuration and add the three-tier precedence. Env.load currently calls ConfigFactory.load, which resolves only against the classpath; with the application.conf files deleted that call would throw on a missing newspipe block. Env must instead take its configuration from ConfLoader and resolve each key as process environment, then .env, then the conf files.

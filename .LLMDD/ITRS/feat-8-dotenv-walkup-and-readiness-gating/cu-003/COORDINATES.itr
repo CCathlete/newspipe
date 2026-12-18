@@ -1,9 +1,0 @@
-# COORDINATES: cu-003
-
-FILE.pipelines/ingestion/src/main/resources/application.conf (deletion)
-FILE.pipelines/ingestion/src/main/resources/prompts (untouched reference)
-TYPE.newspipe.infrastructure.conf.ConfLoader (new, absent from the baseline DTR - creation)
-REL.newspipe.infrastructure.conf.ConfLoader->com.typesafe.config.ConfigFactory (new, IO boundary)
-CODEX.pipelines/ingestion/src/main/scala/newspipe/infrastructure/env/Env.scala=OBJECT:Env (cu-005 consumes the loader)
-
-#

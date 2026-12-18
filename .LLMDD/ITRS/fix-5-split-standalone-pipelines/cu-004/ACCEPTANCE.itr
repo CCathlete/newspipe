@@ -1,3 +1,0 @@
-# ACCEPTANCE: cu-004
-
-AC-2c (criterion 2): `sbt test` passes all suites with workdir pipelines/ingestion.

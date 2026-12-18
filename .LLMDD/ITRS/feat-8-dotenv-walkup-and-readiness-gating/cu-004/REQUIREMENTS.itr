@@ -1,3 +1,0 @@
-# REQUIREMENTS: cu-004
-
-Mirror cu-003 into the enrichment tree. The loader is byte-identical because both trees read the same repository-level conf directory and differ only in which pipeline file they name. ARCH.STANDALONE requires the duplication rather than a shared module.

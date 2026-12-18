@@ -1,3 +1,0 @@
-# ACCEPTANCE: cu-001
-
-AC-1a (criterion 1): `test -f pipelines/ingestion/build.sbt` exits 0.

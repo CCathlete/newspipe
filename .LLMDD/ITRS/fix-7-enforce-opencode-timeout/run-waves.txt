@@ -1,1 +1,0 @@
-python3 .LLMDD/tools/run-waves.py --itr .LLMDD/ITRS/fix-7-enforce-opencode-timeout --app newspipe --waves .LLMDD/ITRS/fix-7-enforce-opencode-timeout/waves.json

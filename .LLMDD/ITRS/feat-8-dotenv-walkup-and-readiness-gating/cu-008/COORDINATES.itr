@@ -1,8 +1,0 @@
-# COORDINATES: cu-008
-
-FILE.pipelines/enrichment/build.sbt
-FILE.pipelines/enrichment/src/main/scala/newspipe/control/dependencyInjection/AppContainer.scala
-CODEX.pipelines/enrichment/src/main/scala/newspipe/control/dependencyInjection/AppContainer.scala=CLASS:AppContainer
-TYPE.newspipe.control.dependencyInjection.AppContainer
-
-#

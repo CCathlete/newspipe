@@ -1,3 +1,0 @@
-# REQUIREMENTS: cu-008
-
-Mirror cu-011 into the enrichment tree. DeltaMergeSink also writes to s3a://, so the enrichment SparkSession needs the identical hadoop-aws dependency and the same four fs.s3a settings. ARCH.STANDALONE requires the duplication rather than a shared module.
