@@ -56,3 +56,18 @@ class EnvPrecedenceSpec extends AnyFunSpec with Matchers:
       env.s3SecretKey shouldBe "confsecret"
     }
   }
+
+  describe("source-scan path resolution") {
+    it("resolves relative manifest and results paths against the repository root") {
+      val root: Path = Files.createTempDirectory("repo-root")
+      val env = Env.load(cfg, DotEnv.empty, Some(root))
+      env.sourceManifestPath shouldBe root.resolve("conf/sources.json").toString
+      env.validationStorePath shouldBe root.resolve("target/source-validation/source-validation.json").toString
+    }
+    it("keeps an absolute manifest path untouched") {
+      val root: Path = Files.createTempDirectory("repo-root")
+      val absolute: String = root.resolve("elsewhere/sources.json").toString
+      val env = Env.load(cfg, DotEnv(Map("NEWSPIPE_SOURCE_MANIFEST_PATH" -> absolute), None), Some(root))
+      env.sourceManifestPath shouldBe absolute
+    }
+  }
