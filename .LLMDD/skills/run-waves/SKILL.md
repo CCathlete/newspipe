@@ -54,7 +54,7 @@ python3 .LLMDD/tools/run-waves.py --itr .LLMDD/ITRS/<feature-name> --app <app> -
 ```
 
 Valid means: exit 0, wave count and CU assignments match `waves.json`, every
-CU resolves to a frame file. On success, commit `waves.json`, then hand off.
+CU resolves to a frame file. On success, pull the `.LLMDD` child repo if it has a remote (`git -C .LLMDD remote` non-empty → `git -C .LLMDD pull --rebase`), commit `waves.json` in the child repo (`git -C .LLMDD ...`), then hand off.
 
 ## Execution (Designer, in a terminal)
 
@@ -120,8 +120,13 @@ STEP6 (VERIFY) and STEP7 (E2E_VERIFY).
 
 ## Book tracking (MANDATORY)
 
-Before committing in the current repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
+`.LLMDD` artifacts are committed in the `.LLMDD` child repo
+(`git -C .LLMDD ...`), never in the parent repo. Pull the child repo first
+if it has a remote (`git -C .LLMDD remote` non-empty →
+`git -C .LLMDD pull --rebase`); only then commit.
+
+Before committing in either repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
 1. Add a summary of changes to the llmdd-book (typically a new subsection under the current-version section of `docs/building-llm-driven-design.md`)
 2. `git -C ~/Repos/llmdd-book add docs/building-llm-driven-design.md`
 3. `git -C ~/Repos/llmdd-book commit -m "docs: <summary>"`
-4. Never push from either repo
+4. Never push from any repo

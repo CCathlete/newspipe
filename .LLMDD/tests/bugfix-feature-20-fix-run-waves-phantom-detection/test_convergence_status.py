@@ -47,9 +47,14 @@ class ConvergenceStatusTest(unittest.TestCase):
             0, 0, 0, ["hypothesis-engine/src/main/scala/hypothesisengine/infrastructure/SqliteLedger.scala"])]
         self.assertEqual(final_status(waves), "CONVERGED")
 
-    def test_real_coder_failure_still_fails(self) -> None:
+    def test_repaired_coder_failure_converges(self) -> None:
+        waves: "list[dict[str, object]]" = [wave_with(
+            1, 0, 0, ["src/main/example.py"])]
+        self.assertEqual(final_status(waves), "CONVERGED")
+
+    def test_coder_nonzero_with_healthy_lead_converges(self) -> None:
         waves: "list[dict[str, object]]" = [wave_with(1, 0, 0, [])]
-        self.assertEqual(final_status(waves), "NEEDS_ATTENTION")
+        self.assertEqual(final_status(waves), "CONVERGED")
 
     def test_real_escalation_still_fails(self) -> None:
         waves: "list[dict[str, object]]" = [wave_with(0, 0, 1, [])]

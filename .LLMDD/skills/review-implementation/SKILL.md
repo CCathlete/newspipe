@@ -131,10 +131,15 @@ files in this step):
 
 ### 7. Commit
 
+All spec edits are `.LLMDD` artifacts, so they go in the `.LLMDD` child
+repo:
+
 ```sh
-git add .LLMDD/spec-driven/features .LLMDD/spec-driven/bugs
-git status --short
-git commit -m "Review: validate <feature-name> waves — mark <bug-id> resolved"
+# pull the child repo first if it has a remote
+if git -C .LLMDD remote | grep -q .; then git -C .LLMDD pull --rebase; fi
+git -C .LLMDD add spec-driven/features spec-driven/bugs
+git -C .LLMDD status --short
+git -C .LLMDD commit -m "Review: validate <feature-name> waves — mark <bug-id> resolved"
 ```
 
 - Stage only the spec/bug paths (never `-A`); implementation files
@@ -144,12 +149,14 @@ git commit -m "Review: validate <feature-name> waves — mark <bug-id> resolved"
 
 ### 8. Book summary (llmdd-book — mandatory)
 
-Every validation commit in this repo is accompanied by a summary in the
+Pull the `.LLMDD` child repo first if it has a remote
+(`git -C .LLMDD remote` non-empty → `git -C .LLMDD pull --rebase`) before
+committing. Every validation commit in this repo is accompanied by a summary in the
 `llmdd-book` repo (`~/Repos/llmdd-book`,
 `docs/building-llm-driven-design.md`, new subsection under the
 current-version section: verdict, re-run evidence, gaps/follow-ups,
 workspace/skill/lessons notes). Commit it separately with a `docs:`
-message. Never push from either repo — the Designer pushes.
+message. Never push from any repo — the Designer pushes.
 
 ```sh
 git -C ~/Repos/llmdd-book add docs/building-llm-driven-design.md
@@ -178,7 +185,7 @@ git -C ~/Repos/llmdd-book commit -m "docs: <subsection> <feature-name> validatio
    Implemented.
 6. Final commit contains spec/bug paths only, and nothing else.
 7. Book subsection added and committed in llmdd-book with a `docs:`
-   message; nothing pushed from either repo.
+   message; nothing pushed from any repo.
 
 ## Output
 

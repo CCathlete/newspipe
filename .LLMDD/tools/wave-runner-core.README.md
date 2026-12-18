@@ -31,7 +31,7 @@ Each wave:
 3. Launches code lead to review and fix escalations
 4. Moves to next wave
 
-Final wave: code lead commits everything.
+Final wave: code lead commits everything — `.LLMDD` artifacts in the `.LLMDD` child repo (pull it first if it has a remote), everything else in the parent repo.
 
 ## Wave Definition Files
 

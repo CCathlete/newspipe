@@ -123,7 +123,7 @@ def _build_deterministic_plan(skill: str, text: str) -> dict[str, Any]:
     # Conditional - only in llm-driven-design repo with llmdd-book present
     plan["conditional"].append({
         "condition": "repo == 'llm-driven-design' and llmdd-book exists at ~/Repos/llmdd-book",
-        "description": "BOOK_TRACKING: if condition met, add summary to llmdd-book/docs/building-llm-driven-design.md and commit there (never push)",
+        "description": "BOOK_TRACKING: if condition met, pull the .LLMDD child repo first when it has a remote, commit .LLMDD artifacts in the .LLMDD child repo, add summary to llmdd-book/docs/building-llm-driven-design.md and commit there (never push)",
         "check": "check_repo_and_book"
     })
     

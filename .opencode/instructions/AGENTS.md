@@ -2,7 +2,7 @@
 
 This project explores AI-assisted software design through structured system
 tensors. Every design decision, architecture constraint, and implementation
-step is encoded in `.itr` (implementation tensor) files under `system_tensors/`.
+step is encoded in `.itr` (implementation tensor) files under `.LLMDD/` and `itr-buffer/`.
 
 ## The Triad
 
@@ -19,7 +19,7 @@ The Designer opens an **Advisor session** for design work, a **Coder session** f
 
 ## Workflow
 
-The LLMDD pipeline is defined in `system_tensors/llm-driven-design-sys-prompt.itr`:
+The LLMDD pipeline is defined in `.LLMDD/prompts/llm-driven-design-sys-prompt.itr.md`:
 
 1. **Obtain Baseline** — Designer runs `dtr-builder` to produce a baseline DTR (extract from existing code or --create-baseline for greenfield)
 2. **Analyze & Decompose** — Advisor analyzes the DTR and brainstorms with Designer, decomposing work into Computational Units (CUs)
@@ -37,11 +37,27 @@ The LLMDD pipeline is defined in `system_tensors/llm-driven-design-sys-prompt.it
 - Port flow: outbound → inbound
 - Layer order: domain > application > infrastructure > control
 
+## Python discipline (Python implementation code)
+
+- Every variable must be declared with an explicit type annotation at
+  first binding before its value is defined (`name: Type = value` or
+  `name: Type` then `name = value`) — MUST, CRITICAL/HARD_FAIL (TypeVar definitions stay bare — annotating them is a linter error)
+- `typing.Any` (and bare `dict`/`list`/`tuple`/`set`) forbidden — define
+  unambiguous custom types (`NewType`, dataclass, `Enum`, `Literal`,
+  `Union`, `TypeAlias`, `Protocol`) — MUST, CRITICAL/HARD_FAIL
+- Slotted, frozen dataclasses (`@dataclass(slots=True, frozen=True)`)
+  preferred over plain/mutable classes — SHOULD, MAJOR by default
+- Monadic containers (`Result[T,E]`/`Either`/`Option`-style, `Optional`
+  chaining) preferred over `try-except` for expected/domain failures;
+  `try-except` only for truly exceptional boundary errors — SHOULD,
+  MAJOR by default
+
 ## Knowledge base
 
 Project-specific knowledge is stored in `.opencode/instructions/`:
 - `memory.md` — persistent session context
 - `architecture.md` — triad, pipeline, constraints, tensor format
+- `.LLMDD/instructions/git.md` — git rules: pull the `.LLMDD` child repo before every commit when it has a remote
 
 ## OpenCode agents
 
@@ -57,7 +73,7 @@ verification and e2e testing sessions.
 
 ## Source of truth
 
-The master specification is `system_tensors/llm-driven-design-sys-prompt.itr`.
+The master specification is `.LLMDD/prompts/llm-driven-design-sys-prompt.itr.md`.
 The `.opencode/agents/` files are convenience wrappers. Any agent or chat
 assistant that reads the system tensor at session start understands the LLMDD
 standard.
@@ -67,15 +83,39 @@ standard.
 A global pre-push hook blocks AI assistants from pushing to remote (installed
 at `~/.config/git/hooks/pre-push`). Only interactive terminal users may push.
 
+The Designer pushes the parent with `git push --no-recurse-submodules <remote>
+<branch>`. Parent pushes must not recurse into `.LLMDD`: that repo has only
+`main`, and recursion would try to push it to a branch named after the parent
+branch. Push `.LLMDD` separately with `git -C .LLMDD push origin main` when it
+has a remote. See `.LLMDD/instructions/git.md`.
+
+## Scope rule
+
+Unless the Designer explicitly requests it, Advisor, Coder and Verifier must
+not open a new feature, bug, or user-story phase. Continue on the existing
+user story/phase and update that same story until it is implemented. A bug
+keeps its own specfile as a child of the story where it was found; a fix is a
+story phase inside that parent feature spec and references the bug id(s) it
+resolves. There is no bugfix-feature spec kind.
+
 ## Commit protocol
 
-Commits in this repo are NOT mirrored to the `~/Repos/llmdd-book` repo —
-newspipe is a consumer repo, and its routine commits stay local. The only
-exception is findings about the LLMDD toolchain itself (e.g. opening a bug
-in `~/Repos/llm-driven-design`): those may be recorded in the book with a
-separate `docs:` commit there.
+`.LLMDD/` is its own git repository — a child repo nested in this one.
+Every `.LLMDD` artifact is committed to the child repo, never to the parent:
 
-1. Commit here with a concise message matching repo style; stage only
-   intended files, never commit secrets.
-2. Never push from any repo — the Designer pushes (a global pre-push hook
-   blocks AI assistants anyway).
+1. Before committing any `.LLMDD` artifact, pull the child repo if it has a
+   remote: when `git -C .LLMDD remote` prints a remote, run
+   `git -C .LLMDD pull --rebase` first; with no remote, skip the pull.
+2. Commit `.LLMDD` changes in the child repo: `git -C .LLMDD add <paths>`
+   then `git -C .LLMDD commit -m "<message>"`. Never stage or commit
+   `.LLMDD/` paths in the parent repo.
+3. Commit changes outside `.LLMDD/` in the parent repo with its usual
+   `git add` / `git commit`.
+4. Every commit in either repo must be accompanied by a summary of the
+   changes tracked in the `~/Repos/llmdd-book` repo — typically a new
+   subsection under the current-version section of
+   `docs/building-llm-driven-design.md` (workspace, skills, features, ITR
+   layout, lessons learned). Commit it separately with a `docs:` message:
+   `git -C ~/Repos/llmdd-book add docs/building-llm-driven-design.md`
+   `git -C ~/Repos/llmdd-book commit -m "docs: <summary>"`
+5. Never push from any repo — the Designer pushes.

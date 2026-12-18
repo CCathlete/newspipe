@@ -72,6 +72,36 @@ def make_fixture(base: Path) -> Path:
     return root
 
 
+def make_child_fixture(base: Path) -> Path:
+    """Create a parent repo whose .LLMDD is its own child git repo."""
+    root: Path = base / "spec-id-child-fixture"
+    if root.exists():
+        shutil.rmtree(root)
+    root.mkdir(parents=True)
+    git(root, "init", "--quiet", "--initial-branch=main")
+    git(root, "config", "user.email", "fixture@example.com")
+    git(root, "config", "user.name", "Fixture")
+    llmdd: Path = root / ".LLMDD"
+    llmdd.mkdir(parents=True)
+    git(llmdd, "init", "--quiet", "--initial-branch=main")
+    git(llmdd, "config", "user.email", "fixture@example.com")
+    git(llmdd, "config", "user.name", "Fixture")
+    bugs: Path = llmdd / "spec-driven/bugs"
+    features: Path = llmdd / "spec-driven/features"
+    bugs.mkdir(parents=True)
+    features.mkdir(parents=True)
+    (llmdd / "spec-driven/ids.txt").write_text("feature=5\n", encoding="utf-8")
+    (features / "feat-5-child.md").write_text("# feat-5: child\n", encoding="utf-8")
+    git(llmdd, "add", "-A")
+    git(llmdd, "commit", "--quiet", "-m", "child base")
+    git(llmdd, "branch", "child-a")
+    git(llmdd, "checkout", "--quiet", "child-a")
+    (llmdd / "spec-driven/ids.txt").write_text("feature=7\n", encoding="utf-8")
+    git(llmdd, "add", "-A")
+    git(llmdd, "commit", "--quiet", "-m", "child branch counter")
+    return root
+
+
 def allocate(repo: Path, kind: str, ref: str) -> str:
     """Allocate one id while checked out at ref."""
     git(repo, "checkout", "--quiet", ref.replace("refs/heads/", ""))
@@ -106,6 +136,14 @@ def main() -> int:
     shadow.unlink()
     dry: str = run([*allocator(repo), "--kind", KIND_FEATURE, "--dry-run"], repo)
     expect(dry.startswith("feat-"), "dry-run prints a feature id, got " + dry)
+    child_repo: Path = make_child_fixture(base)
+    child_id: str = run([*allocator(child_repo), "--kind", KIND_FEATURE, "--dry-run"], child_repo)
+    expect(child_id == "feat-8-", "child repo refs must decide the id, got " + child_id)
+    child_check: subprocess.CompletedProcess[str] = subprocess.run(
+        [*allocator(child_repo), "--check"], cwd=child_repo, capture_output=True, text=True, check=False
+    )
+    expect(child_check.returncode == EXIT_VIOLATION, "child branch counter must be seen, got " + str(child_check.returncode))
+    expect("behind serial 7" in child_check.stderr, "child check must name the child ref serial, got " + child_check.stderr)
     sys.stdout.write("PASS\n")
     return EXIT_OK
 

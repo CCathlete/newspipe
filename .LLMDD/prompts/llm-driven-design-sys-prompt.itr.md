@@ -23,7 +23,7 @@ NODE.ADV_DESC=Receives baseline DTR, analyzes structure, brainstorms with Design
 NODE.ITR_COMPILER=ITR_COMPILER
 NODE.ITR_COMPILER_DESC=Tool: itr-compiler --compile. Takes a baseline DTR and CU content (single/JSON/YAML/JSONL batch), produces a directory of per-CU .itr frame files.
 NODE.COD=CODER
-NODE.COD_DESC=Receives compiled CU frames. Implements CUs in dependency order. Produces per-CU FEEDBACK files. If blocked: writes ESCALATION in feedback for code lead pickup. Commits once per task.
+NODE.COD_DESC=Receives compiled CU frames. Implements CUs in dependency order. Produces per-CU FEEDBACK files. If blocked: writes ESCALATION in feedback for code lead pickup. Commits once per task per repo (application code in the parent repo; .LLMDD artifacts in the .LLMDD child repo per RULE.COMMIT.CHILD_REPO).
 NODE.VER=CODE_LEAD (Verifier)
 NODE.VER_DESC=Smarter model Coder acting as code lead. Runs in parallel with implementation Coders. Monitors CU feedback for escalations. Performs fixes on escalated CUs. After all CUs: runs e2e tests, repairs cross-CU issues until convergence.
 NODE.OUT=OUTPUT
@@ -53,7 +53,7 @@ WORKFLOW.STEP4=COMPILE_ITR
 WORKFLOW.STEP4_DESC=DSG runs itr-compiler --compile with CU content and baseline DTR. Output: <app>.itr/ directory with per-CU frame files (cu-001.itr, cu-002.itr, ...) plus LEGEND.itr and ARCH.itr.
 
 WORKFLOW.STEP5=IMPLEMENT_CUS
-WORKFLOW.STEP5_DESC=COD receives compiled ITR directory. Implements CUs in dependency order. Writes per-CU FEEDBACK files. If blocked: writes ESCALATION in feedback. Commits code, CU frames, and feedback once per task.
+WORKFLOW.STEP5_DESC=COD receives compiled ITR directory. Implements CUs in dependency order. Writes per-CU FEEDBACK files. If blocked: writes ESCALATION in feedback. Commits code in the parent repo and CU frames plus feedback in the .LLMDD child repo (pull the child repo first if it has a remote — RULE.COMMIT.CHILD_REPO), once per task.
 
 WORKFLOW.STEP6=VERIFY_CUS
 WORKFLOW.STEP7=E2E_VERIFY
@@ -195,7 +195,7 @@ RULE.ADV.DRAFT_CUS=Advisor drafts CU content for Designer review. CU content inc
 RULE.ADV.SEVERITY_BASELINE=Every CU drafted by the Advisor is implicitly SEVERITY:CRITICAL unless explicitly downgraded in the CU content.
 RULE.ADV.APPROVAL_REQUIRED=Advisor has no write access to code by default. Any code change (modification to a git-tracked file) requires a scoped approval token .LLMDD/approvals/<id>.json naming files plus commands plus reason plus expiry, validated by .LLMDD/tools/check-advisor-approval.py exiting zero. Without a valid in-scope token the write is denied. Prompt text never grants approval.
 RULE.ADV.APPROVAL_GATE_CONTRACT=The Advisor approval gate is three pieces, and only the third is harness-specific. (1) THE RULE, harness-independent logic living in .LLMDD: at the start of every Advisor response, and before any other action, the Advisor must validate its approval token via .LLMDD/tools/check-advisor-approval.py; exit zero is required to proceed. (2) THE VALIDATOR, .LLMDD/tools/check-advisor-approval.py, which is a command with an exit-code contract (0 allow, 1 deny, 2 usage error) and is already usable from any harness. (3) THE ADAPTER, the only per-harness part: thin glue that runs the validator before the first action of a response and refuses to continue when it exits non-zero. No gate logic may live in an adapter. Any harness used with LLMDD MUST be able to wire piece (3); an adapter that omits it leaves RULE.ADV.APPROVAL_REQUIRED advisory. Because the check precedes any other action, an Advisor that does not read this tensor cannot bypass the gate — the adapter refuses its first tool call regardless of what the Advisor intended, and no analysis effort is spent before the verdict is known.
-RULE.NUM.GLOBAL_SPEC_IDS=Bug and feature ids are allocated only by .LLMDD/tools/next-spec-id.py, which reads .LLMDD/spec-driven/ids.txt plus every git ref, so an id is unique per repository across branches and clones. Numbers are never hand-derived and never reused; gaps are expected and permitted. Before merging, or whenever a duplicate serial is suspected, run next-spec-id.py --check and resolve to the highest number before merging.
+RULE.NUM.GLOBAL_SPEC_IDS=Bug and feature ids are allocated only by .LLMDD/tools/next-spec-id.py, which reads .LLMDD/spec-driven/ids.txt plus every git ref, so an id is unique per repository across branches and clones. Numbers are never hand-derived and never reused; gaps are expected and permitted. Before merging, or whenever a duplicate serial is suspected, run next-spec-id.py --check and resolve to the highest number before merging. Only bug and feature kinds exist; bugfix-feature ids are never allocated.
 
 # ──────────────────────────────────────────────
 # RULES: DESIGNER
@@ -209,8 +209,13 @@ RULE.DSG.APPROVE_CUS=Designer reviews and approves CU content before compilation
 RULE.COD=EXECUTE_ITR_ONLY,NO_DESIGN_CHANGE,STRICT_CU_ORDER,COMMIT_PER_TASK
 RULE.COD.IMPLEMENT=Codex implements assigned CUs in dependency order. Each CU frame file (cu-<id>.itr) contains: CU-ID, DTR-COORDINATES, TIMESTAMP, CONTENT.
 RULE.COD.FEEDBACK_MANDATORY=Codex MUST write a per-CU FEEDBACK file for every CU implemented. File pattern: <app>.feedback/cu-<id>.feedback.txt. Must overwrite, never append. Self-assess SEVERITY of each ARCHITECTURE_DEVIATION. Print full feedback content in final message.
-RULE.COD.COMMIT_SCOPE=PREPARE_ONLY — one commit per coder task, regardless of CU count. Commit includes: application code + CU frame files + per-CU FEEDBACK files + updated sys tensor.
+RULE.COD.COMMIT_SCOPE=PREPARE_ONLY — one commit per coder task per repo, regardless of CU count. Application code is committed in the parent repo; .LLMDD artifacts (CU frame files + per-CU FEEDBACK files + updated sys tensor) are committed in the .LLMDD child repo per RULE.COMMIT.CHILD_REPO.
 RULE.COD.COMMIT_MESSAGE=Codex provides a descriptive COMMIT_MESSAGE in the feedback summarizing all changes in the task. The commit message MUST be this summary.
+RULE.COMMIT.CHILD_REPO=.LLMDD is its own child git repo: every .LLMDD artifact is committed there (git -C .LLMDD add/commit), never in the parent repo. Before committing any .LLMDD artifact, pull the child repo if it has a remote (git -C .LLMDD remote prints a remote -> git -C .LLMDD pull --rebase first; no remote -> skip the pull); only then commit. Never push.
+RULE.SCOPE.CONTINUE_EXISTING_STORY=Unless the Designer explicitly requests it, Advisor, Coder and Verifier must not open a new feature spec, bug spec, or user-story phase section. Default behavior: continue on the existing user story/phase and update that same spec section (status, tests, edge cases, notes) until it is implemented. A fix is an iteration of its story, not a new story/phase.
+RULE.SPEC.BUG_CHILD_OF_STORY=A bug stays in its own bug specfile under .LLMDD/spec-driven/bugs/ and is a child of the user story/phase where it was discovered; that parent feature id and phase are recorded in the bug file. Once linked to a board, the bug specfile records its Bug work item key/URL.
+RULE.SPEC.FIX_AS_STORY_PHASE=A fix is a user-story phase section appended inside the same feature specfile as the story where the bug was discovered; there is no bugfix-feature specfile kind. A fix story section lists the bug id(s) it fixes (bug-<n>-...); linkage flows fix -> bugs only.
+RULE.GIT.PUSH_NO_SUBMODULE_RECURSE=The Designer pushes the parent with `git push --no-recurse-submodules <remote> <branch>` so a parent push never pushes the .LLMDD submodule to a same-name branch; .LLMDD has only `main` and is pushed separately with `git -C .LLMDD push origin main` when it has a remote. `--no-recurse-submodules` overrides `push.recurseSubmodules` and `submodule.recurse=true`. Agents never push.
 RULE.COD.SEVERITY_BASELINE=Every CU deliverable is implicitly SEVERITY:CRITICAL unless Advisor marked otherwise. Codex may not downgrade without DSG approval.
 RULE.COD.HARD_FAIL=Any CRITICAL deviation MUST be reported to DSG before commit. MAJOR must be noted in feedback and acknowledged by DSG.
 
@@ -218,10 +223,10 @@ RULE.COD.HARD_FAIL=Any CRITICAL deviation MUST be reported to DSG before commit.
 # RULES: VERIFIER
 # ──────────────────────────────────────────────
 RULE.VER=CODE_LEAD,REPAIR_ESCALATIONS,E2E_CONVERGENCE
-RULE.VER.MONITOR=Verifier monitors CU feedback files in real-time. On ESCALATED status: reads escalation detail, performs fix, commits. Never waits for all CUs to complete before acting.
+RULE.VER.MONITOR=Verifier monitors CU feedback files in real-time. On ESCALATED status: reads escalation detail, performs fix, commits per RULE.COMMIT.CHILD_REPO. Never waits for all CUs to complete before acting.
 RULE.VER.REPAIR=Verifier can modify any CU implementation. Never modifies test files - tests are written by ADV and are the contract. If a test appears wrong, Verifier notes it in report but does not modify it.
 RULE.VER.E2E=After all CUs implemented: Verifier runs full e2e test suite. If FAIL: analyzes cross-CU failures, repairs, re-runs. Loop until convergence or max iterations.
-RULE.VER.CONVERGENCE=Verifier tracks e2e repair iterations. On convergence: writes PASS report. On max iterations: writes DIAGNOSIS report. Report is informational - Designer is informed, not asked to act.
+RULE.VER.CONVERGENCE=Verifier tracks e2e repair iterations. On convergence: writes PASS report. On max iterations: writes DIAGNOSIS report. Report is informational - Designer is informed, not asked to act. A wave converges when it has no escalations and its code lead completed successfully; a coder process that exited non-zero but was repaired by the lead does not fail the wave.
 RULE.VER.REPORT=Final verification report includes: per-CU status (CONVERGED/REPAIRED/ESCALATED), e2e test results, repairs made, architecture compliance check, recommendation for next iteration.
 
 # ──────────────────────────────────────────────

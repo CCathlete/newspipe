@@ -114,8 +114,13 @@ files, globals are at the root, and no blobs remain — ready for STEP5
 
 ## Book tracking (MANDATORY)
 
-Before committing in the current repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
+`.LLMDD` artifacts are committed in the `.LLMDD` child repo
+(`git -C .LLMDD ...`), never in the parent repo. Pull the child repo first
+if it has a remote (`git -C .LLMDD remote` non-empty →
+`git -C .LLMDD pull --rebase`); only then commit.
+
+Before committing in either repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
 1. Add a summary of changes to the llmdd-book (typically a new subsection under the current-version section of `docs/building-llm-driven-design.md`)
 2. `git -C ~/Repos/llmdd-book add docs/building-llm-driven-design.md`
 3. `git -C ~/Repos/llmdd-book commit -m "docs: <summary>"`
-4. Never push from either repo
+4. Never push from any repo

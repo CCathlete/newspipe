@@ -27,7 +27,7 @@ from cu_scope import (NoTouch, has_enforceable_patterns, is_touched,
 # ── Defaults ───────────────────────────────────────────────────────
 
 DEFAULT_CODER_MODEL: str = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
-DEFAULT_LEAD_MODEL: str = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+DEFAULT_LEAD_MODEL: str = ""  # empty => let opencode choose model automatically
 DEFAULT_CU_TIMEOUT: int = 300
 DEFAULT_LEAD_TIMEOUT: int = 300
 DEFAULT_MAX_FIX_ITERATIONS: int = 3
@@ -54,12 +54,7 @@ DEFAULT_CODER_FALLBACKS: list[str] = [
 # lead fails (activity timeout or non-zero exit). Ordered by observed
 # latency (gpt-oss ~8s, nemotron-120b ~11s, glimmer ~60s, glm-5.3 ~240s).
 # Dead models removed after live probes: mistral-medium-3 (HTTP 404).
-DEFAULT_LEAD_FALLBACKS: list[str] = [
-    "nvidia/openai/gpt-oss-20b",
-    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-    "nvidia/meta/muse-glimmer-30b",
-    "nvidia/z-ai/glm-5.3",
-]
+DEFAULT_LEAD_FALLBACKS: list[str] = []  # no hardcoded lead fallbacks; opencode selects model when --lead-model is empty
 
 # ── Monadic Result Type ────────────────────────────────────────────
 
@@ -660,14 +655,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--coder-model", default=DEFAULT_CODER_MODEL)
     p.add_argument("--coder-fallbacks", nargs="*", default=DEFAULT_CODER_FALLBACKS,
                    help="Fallback models if primary refuses/errors")
-    p.add_argument("--lead-model", default=DEFAULT_LEAD_MODEL)
+    p.add_argument("--lead-model", default=DEFAULT_LEAD_MODEL,
+                   help="Lead model (default: empty = let opencode choose automatically)")
     p.add_argument("--max-fix-iterations", type=int, default=DEFAULT_MAX_FIX_ITERATIONS)
     p.add_argument("--cu-timeout", type=int, default=DEFAULT_CU_TIMEOUT,
                    help="Kill coder if no activity for N seconds (activity-based timeout)")
     p.add_argument("--lead-timeout", type=int, default=DEFAULT_LEAD_TIMEOUT,
                    help="Kill lead if no activity for N seconds (activity-based timeout)")
     p.add_argument("--lead-fallbacks", nargs="*", default=DEFAULT_LEAD_FALLBACKS,
-                   help="Fallback models for lead review, tried in order on timeout or failure")
+                   help="Fallback models for lead review when --lead-model is set (default: none)")
     p.add_argument("--project", default=None,
                    help="Project root directory (default: auto-detect from .opencode/agents/)")
     p.add_argument("--dry-run", action="store_true")
@@ -1404,7 +1400,10 @@ def run_code_lead(wave: int, num_waves: int, model: str, max_iterations: int,
         commit_instruction: str = (
             f"\n8. Read COMMIT_MESSAGE fields from all feedback files across all waves\n"
             f"9. Consolidate into a single commit message\n"
-            f"10. Stage all changes and commit with the consolidated message\n"
+            f"10. Before committing any .LLMDD artifact, pull the .LLMDD child repo if it has a remote"
+            f" (git -C .LLMDD remote non-empty -> git -C .LLMDD pull --rebase)\n"
+            f"11. Commit every .LLMDD artifact in the .LLMDD child repo (git -C .LLMDD add/commit), never in the parent repo\n"
+            f"12. Stage and commit the remaining (non-.LLMDD) changes in the parent repo with the consolidated message\n"
         )
     else:
         commit_instruction = (
@@ -1446,14 +1445,15 @@ def run_code_lead(wave: int, num_waves: int, model: str, max_iterations: int,
         if attempt > 0:
             _warn(f"Lead fallback attempt {attempt}: trying {C.BOLD}{attempt_model}{C.RESET}")
 
-        cmd: list[str] = [
-            "opencode", "run",
-            "--model", attempt_model,
+        cmd: list[str] = ["opencode", "run"]
+        if attempt_model:
+            cmd.extend(["--model", attempt_model])
+        cmd.extend([
             "--agent", "verifier",
             "--format", "json",
             "--auto",
             prompt,
-        ]
+        ])
 
         log_fh: typing.TextIO
         e: Exception
@@ -1533,14 +1533,15 @@ def run_per_cu_lead(cu_id: str, cu_file: Path, model: str, max_iterations: int,
         if attempt > 0:
             _warn(f"Lead fallback attempt {attempt}: trying {C.BOLD}{attempt_model}{C.RESET}")
 
-        cmd: list[str] = [
-            "opencode", "run",
-            "--model", attempt_model,
+        cmd: list[str] = ["opencode", "run"]
+        if attempt_model:
+            cmd.extend(["--model", attempt_model])
+        cmd.extend([
             "--agent", "verifier",
             "--format", "json",
             "--auto",
             prompt,
-        ]
+        ])
 
         log_fh: typing.TextIO
         e: Exception
@@ -1638,18 +1639,19 @@ def update_convergence(path: Path, wave_num: int, wave_cus: list[str],
 
 
 def final_status(waves: Sequence[WaveRecord]) -> str:
-    """Derive terminal wave status from coder outcomes and escalations only.
+    """Derive terminal wave status from escalations and the code lead only.
 
-    Lead repairs are recorded on each wave record but never fail a wave: the
-    code lead is mandated to repair cross-CU defects, including writes to a
-    CU's Do NOT touch paths.
+    A coder process that exits non-zero is not itself a failed wave: the code
+    lead reviews and repairs coder defects, so a healthy lead with no
+    escalations converges the wave. Only a remaining escalation or a failed
+    code lead fails the wave.
     """
     total_escalations: int = 0
     failed_waves: int = 0
     wave: WaveRecord
     for wave in waves:
         total_escalations += wave["escalations"]
-        if wave["coder_status"] != 0 or wave["lead_status"] != 0:
+        if wave["lead_status"] != 0:
             failed_waves += 1
     if total_escalations == 0 and failed_waves == 0:
         return "CONVERGED"
@@ -2310,7 +2312,7 @@ async def main_async(args: argparse.Namespace) -> int:
     _info(f"CUs found:     {C.BOLD}{len(cu_map)}{C.RESET}")
     _info(f"Coder model:   {args.coder_model}")
     _info(f"Coder fallbacks: {', '.join(args.coder_fallbacks) if args.coder_fallbacks else '(none)'}")
-    _info(f"Lead model:    {args.lead_model}")
+    _info(f"Lead model:    {args.lead_model or '(opencode auto)'}")
     _info(f"Lead fallbacks: {', '.join(args.lead_fallbacks) if args.lead_fallbacks else '(none)'}")
     _info(f"CU timeout:    {args.cu_timeout}s")
     _info(f"Lead timeout:  {args.lead_timeout}s")

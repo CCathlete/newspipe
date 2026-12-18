@@ -109,8 +109,8 @@ checks["t3"] = ("def final_status(" in runner,
                 "post-fix: final_status is a pure, testable function")
 checks["t4"] = (_final_status_of(0, 0, 0) == "CONVERGED",
                 "post-fix: bug-14 wave (coder=0 lead=0 esc=0 + lead repair) converges")
-checks["t5"] = (_final_status_of(1, 0, 0) == "NEEDS_ATTENTION",
-                "post-fix: a real coder failure still yields NEEDS_ATTENTION")
+checks["t5"] = (_final_status_of(1, 0, 0) == "CONVERGED",
+                "post-fix: a coder exit repaired by a healthy lead converges (no phantom red)")
 
 
 def emit(passed: bool, detail: str) -> None:

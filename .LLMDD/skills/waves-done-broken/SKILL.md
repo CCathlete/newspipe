@@ -112,12 +112,15 @@ Record the root-cause diagnosis in
 → hypothesis), then stage only the diagnosis and the draft batch:
 
 ```sh
-git add .LLMDD/ITRS/<feature-name>.fix*.batch.json .LLMDD/ITRS/<feature-name>/broken-wave-diagnosis.txt
-git status --short
-git commit -m "Redesign draft: <feature-name> still broken after rebuild — corrected CUs"
+# pull the child repo first if it has a remote
+if git -C .LLMDD remote | grep -q .; then git -C .LLMDD pull --rebase; fi
+git -C .LLMDD add ITRS/<feature-name>.fix*.batch.json ITRS/<feature-name>/broken-wave-diagnosis.txt
+git -C .LLMDD status --short
+git -C .LLMDD commit -m "Redesign draft: <feature-name> still broken after rebuild — corrected CUs"
 ```
 
-Never `git add -A`; runtime state stays gitignored; never push.
+Never `git add -A`; runtime state stays gitignored; commit in the `.LLMDD`
+child repo (`git -C .LLMDD ...`) after pulling it if it has a remote, never the parent; never push.
 
 ### 6. Hand off for approval
 
@@ -128,10 +131,12 @@ mark the feature Implemented, do not close bugs, do not run `run-waves.py`.
 
 ### 7. Book summary (llmdd-book — mandatory)
 
-Add a subsection under the current-version section of
+Pull the `.LLMDD` child repo first if it has a remote
+(`git -C .LLMDD remote` non-empty → `git -C .LLMDD pull --rebase`) before
+committing. Add a subsection under the current-version section of
 `~/Repos/llmdd-book/docs/building-llm-driven-design.md` (what was still broken,
 the root-cause hypothesis, the CU changes) and commit it separately with a
-`docs:` message. Never push from either repo.
+`docs:` message. Never push from any repo.
 
 ## Rules
 

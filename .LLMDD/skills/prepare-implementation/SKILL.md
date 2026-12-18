@@ -19,9 +19,9 @@ by pasting the printed command.
   and asks to "prepare implementation" / "prepare waves" / "get ready
   for coders".
 - One invocation = one feature (`<feature-name>` = the feature ID,
-  e.g. `feat-4-infra-port-folder-rename`,
-  `bugfix-feature-6-enrichment-consumer-poll-contract`). Never batch
-  two features in one run.
+  e.g. `feat-4-infra-port-folder-rename`). Fixes are prepared as story
+  phases of the feature where the bug was discovered, never as a
+  `bugfix-feature` spec. Never batch two features in one run.
 - Delegation: @hypothesize is used for hypothesis reasoning and validation
   tasks, as documented in the @hypothesize skill.
 
@@ -42,18 +42,21 @@ DO NOT RUN WAVE COMMAND WITHOUT --dry-run
 ### 1. Commit pending specs
 
 ```sh
-git status --short -- .LLMDD/spec-driven/features .LLMDD/spec-driven/bugs
+git -C .LLMDD status --short -- spec-driven/features spec-driven/bugs
 ```
 
 - Empty output → specs clean, proceed.
-- Non-empty → stage and commit only the spec paths (never `-A`):
+- Non-empty → stage and commit only the spec paths in the `.LLMDD` child
+  repo (never `-A`):
 
 ```sh
-git add .LLMDD/spec-driven/features .LLMDD/spec-driven/bugs
-git commit -m "Spec: stage feature/bug specs for <feature-name>"
+# pull the child repo first if it has a remote
+if git -C .LLMDD remote | grep -q .; then git -C .LLMDD pull --rebase; fi
+git -C .LLMDD add spec-driven/features spec-driven/bugs
+git -C .LLMDD commit -m "Spec: stage feature/bug specs for <feature-name>"
 ```
 
-Verify with `git status --short -- <those paths>` (must be empty).
+Verify with `git -C .LLMDD status --short -- spec-driven/features spec-driven/bugs` (must be empty).
 
 ### 2. Build DTR (`build-dtr`)
 
@@ -243,10 +246,15 @@ step 7 dry-run is green. Never print it beforehand.
 
 ### 10. Commit
 
+All `.LLMDD` artifacts go in the `.LLMDD` child repo (`git -C .LLMDD`,
+paths relative to `.LLMDD/`):
+
 ```sh
-git add .LLMDD/ITRS/<feature-name>/<feature-name>.hypotheses.json .LLMDD/ITRS/<feature-name>/<feature-name>.probe-results .LLMDD/ITRS/<feature-name>/hypothesis-verification.txt .LLMDD/ITRS/<feature-name>.batch.json .LLMDD/ITRS/<feature-name>/ARCH.itr .LLMDD/ITRS/<feature-name>/LEGEND.itr .LLMDD/ITRS/<feature-name>/cu-*/ .LLMDD/ITRS/<feature-name>/waves.json .LLMDD/ITRS/<feature-name>/run-waves.txt .LLMDD/DTRS/<feature-name>/
-git status --short
-git commit -m "Prep: DTR plus ITR frames plus waves for <feature-name> (cu-001..cu-<NNN>)"
+# pull the child repo first if it has a remote
+if git -C .LLMDD remote | grep -q .; then git -C .LLMDD pull --rebase; fi
+git -C .LLMDD add ITRS/<feature-name>/<feature-name>.hypotheses.json ITRS/<feature-name>/<feature-name>.probe-results ITRS/<feature-name>/hypothesis-verification.txt ITRS/<feature-name>.batch.json ITRS/<feature-name>/ARCH.itr ITRS/<feature-name>/LEGEND.itr ITRS/<feature-name>/cu-*/ ITRS/<feature-name>/waves.json ITRS/<feature-name>/run-waves.txt DTRS/<feature-name>/
+git -C .LLMDD status --short
+git -C .LLMDD commit -m "Prep: DTR plus ITR frames plus waves for <feature-name> (cu-001..cu-<NNN>)"
 ```
 
 - Exclude runner runtime state (`<app>.feedback/`, `<app>.logs/`,
@@ -290,8 +298,13 @@ the Designer pastes it to start STEP5.
 
 ## Book tracking (MANDATORY)
 
-Before committing in the current repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
+`.LLMDD` artifacts are committed in the `.LLMDD` child repo
+(`git -C .LLMDD ...`), never in the parent repo. Pull the child repo first
+if it has a remote (`git -C .LLMDD remote` non-empty →
+`git -C .LLMDD pull --rebase`); only then commit.
+
+Before committing in either repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
 1. Add a summary of changes to the llmdd-book (typically a new subsection under the current-version section of `docs/building-llm-driven-design.md`)
 2. `git -C ~/Repos/llmdd-book add docs/building-llm-driven-design.md`
 3. `git -C ~/Repos/llmdd-book commit -m "docs: <summary>"`
-4. Never push from either repo
+4. Never push from any repo

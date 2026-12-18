@@ -137,6 +137,7 @@ Scala/TS/JS, etc. (a Scala app uses `useCases`, `dependencyInjection`,
 - Per-CU feedback (`CODER_FEEDBACK`)
 - Severity taxonomy: CRITICAL / MAJOR / MINOR / TRIVIAL (`SEVERITY`)
 - One ITR directory per app, tracked in git (`ITR_LIFECYCLE`)
+- `.LLMDD` is a child repo: commit `.LLMDD` artifacts there after pulling it if it has a remote (`COMMIT_CHILD_REPO`)
 - Hard fail on constraint violation (`HARD_FAIL`)
 - Fixed layer partition: application → services/ports/useCases,
   infrastructure → one folder per port + Env singleton,

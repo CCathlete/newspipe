@@ -17,6 +17,7 @@ in any repository that carries a .LLMDD folder.
 | `hypothesis-engine.jar` | Ledger-backed hypothesis evaluator | hypothesis gate (STEP3) |
 | `check-hypothesis-report.py` | Enforce the verbatim ledger-echo gate | hypothesis gate (STEP3) |
 | `skill-check.py` | Deterministic skill executor/enforcer | authoring |
+| `create-story.py` | Append a validated user-story phase to a feature spec | authoring |
 | `run-waves.py` | Execute compiled CUs in parallel waves | implement (STEP5) |
 | `cu_scope.py` | Internal helper imported by `validate-steps.py` | internal |
 | `test_next_spec_id.py`, `test_synopsis_budget.py` | Fixture/standalone contract checks | internal |
@@ -34,14 +35,15 @@ state of dev never receive the same number.
 
 ```sh
 python3 .LLMDD/tools/next-spec-id.py --kind bug
-python3 .LLMDD/tools/next-spec-id.py --kind feature --prefix bugfix-feature-
 python3 .LLMDD/tools/next-spec-id.py --kind feature --dry-run
 python3 .LLMDD/tools/next-spec-id.py --check
 ```
 
-`--kind` prints the id and bumps the counter. `--prefix` chooses the id
-lead, so a bug or bugs fix prints `bugfix-feature-<n>-` from the feature
-sequence. `--dry-run` prints without writing. `--check` never writes and
+`--kind` prints the id and bumps the counter. There is no `bugfix-feature`
+kind: a fix is a story phase inside the feature spec where the bug was
+discovered and records the bug id(s) it fixes. `--prefix` overrides the id
+lead for other purposes but rejects the retired `bugfix-feature-` prefix.
+`--dry-run` prints without writing. `--check` never writes and
 fails on a duplicate serial, on an artifact directory with no matching
 spec file, or on a counter behind a serial present in the tree.
 

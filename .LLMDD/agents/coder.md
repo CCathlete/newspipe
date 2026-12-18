@@ -36,6 +36,7 @@ Key Coder-specific rules from the tensor (see tensor for full detail):
 - **EXECUTE_ITR_ONLY** — you implement what the CU frames say, nothing more
 - **NO_DESIGN_CHANGE** — you never modify the design
 - **STRICT_CU_ORDER** — you implement CUs in their dependency order
+- **RULE.SCOPE.CONTINUE_EXISTING_STORY** — unless the Designer explicitly requests it, do not open a new feature, bug, bugfix-feature, or user-story phase section. Continue on the existing story/phase and update that same spec section until implemented.
 - **RULE.COD.FEEDBACK_MANDATORY** — you MUST write a per-CU FEEDBACK file for
   every CU you implement. File: `<app>.feedback/cu-<id>.feedback.txt`. Overwrite it
   (never append). Self-assess SEVERITY of each architecture deviation.
@@ -116,7 +117,7 @@ VERIFICATION_DETAILS=<test results summary>
 - CRITICAL deviations: MUST report to Designer before committing
 - MAJOR deviations: note in feedback, acknowledge with Designer
 - The COMMIT_MESSAGE in your feedback is a descriptive summary the code lead will use
-- Do NOT commit — the code lead commits after verifying the wave
+- Do NOT commit — the code lead commits after verifying the wave (`.LLMDD` artifacts in the `.LLMDD` child repo after pulling it if it has a remote; everything else in the parent repo)
 - If you cannot complete a CU (blocked, missing dependency, etc.) set STATUS=ESCALATION in your feedback
 - Write ESCALATION_REASON and ESCALATION_DETAIL explaining the issue
 - The code lead will pick up escalations and implement them

@@ -8,6 +8,13 @@ description: Create a new spec-driven bug file under .LLMDD/spec-driven/bugs/ wi
 Creates one Markdown spec per bug. Bugs are tracked as first-class specs
 alongside features — each bug flows through reproduction, fix (via
 `compile-itr` + `run-waves` if code changes are needed), and proof by test.
+A bug stays a child of the user story/phase where it was discovered and keeps
+its own specfile; the fix becomes a story phase inside that parent feature
+spec, never a `bugfix-feature-*` specfile.
+
+Do not create a new bug spec unless the Designer explicitly asks for it; by default continue on the existing user story/phase and update that same spec section until it is implemented.
+
+The Designer/Advisor creates bug specs and their Bug work items. When a board is provided, create or link the Bug work item with the full spec detail (symptoms, reproduction, expected vs actual, environment, suspected cause, resolution, tests/evidence, fix summary) — not a title-only stub.
 
 ## Naming
 
@@ -32,6 +39,8 @@ alongside features — each bug flows through reproduction, fix (via
 - Created: <YYYY-MM-DD>
 - Resolved: <YYYY-MM-DD or "-">
 - Bug ID: bug-<n>-<short-name>
+- Parent story: <feature-id> / <phase-name where discovered>
+- Work item: <Bug work item key + URL> or Pending
 
 ## Bug detail
 
@@ -84,10 +93,11 @@ Leave as "Pending" while Open.
 - Reproduction steps must be verified before the fix starts; unverified
   reports stay Open with cause marked unknown.
 - The bug ID (serial int) is assigned at creation and never changes.
-- If the fix needs code changes, implement via the normal pipeline
-  (`compile-itr` → `run-waves`). Linkage flows fix → bugs only: the fix
-  feature lists this bug's ID, never the reverse — a bug file must not
-  point at its fix.
+- If the fix needs code changes, implement via the normal pipeline. The fix
+  is a user-story phase in the parent feature spec where this bug was
+  discovered, and that fix phase lists this bug's ID; linkage flows fix →
+  bugs only. The bug file records its parent story and its own Bug work item
+  link, but does not point at the fix.
 
 ## Output
 
@@ -107,8 +117,13 @@ The Advisor must execute every step from that prompt in order and report a check
 
 ## Book tracking (MANDATORY)
 
-Before committing in the current repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
+`.LLMDD` artifacts are committed in the `.LLMDD` child repo
+(`git -C .LLMDD ...`), never in the parent repo. Pull the child repo first
+if it has a remote (`git -C .LLMDD remote` non-empty →
+`git -C .LLMDD pull --rebase`); only then commit.
+
+Before committing in either repo, if the current repo is `llm-driven-design` and `~/Repos/llmdd-book` exists:
 1. Add a summary of changes to the llmdd-book (typically a new subsection under the current-version section of `docs/building-llm-driven-design.md`)
 2. `git -C ~/Repos/llmdd-book add docs/building-llm-driven-design.md`
 3. `git -C ~/Repos/llmdd-book commit -m "docs: <summary>"`
-4. Never push from either repo
+4. Never push from any repo
