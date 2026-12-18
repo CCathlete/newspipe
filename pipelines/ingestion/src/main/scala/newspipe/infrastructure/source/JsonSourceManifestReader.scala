@@ -8,11 +8,9 @@ import newspipe.domain.models.SourceCandidate
 
 import newspipe.domain.models.SourceValidationModels.given
 
-
 import java.nio.file.Files
 
 import java.nio.file.Path
-
 
 final class JsonSourceManifestReader extends SourceManifestReader:
 
@@ -26,14 +24,8 @@ final class JsonSourceManifestReader extends SourceManifestReader:
 
       val raw: String = Files.readString(file)
 
-      parse(raw) match
+      parse(raw).left.map(error => "manifest " + path + ": " + error.getMessage).flatMap { json =>
 
-        case Left(err) => Left("manifest " + path + ": " + err.getMessage)
+        json.as[List[SourceCandidate]].left.map(error => "manifest " + path + ": " + error.getMessage)
 
-        case Right(json) =>
-
-          json.as[List[SourceCandidate]] match
-
-            case Left(err) => Left("manifest " + path + ": " + err.getMessage)
-
-            case Right(candidates) => Right(candidates)
+      }
