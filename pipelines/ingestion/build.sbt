@@ -13,6 +13,7 @@ lazy val root = (project in file("."))
     name := "newspipe-ingestion",
     libraryDependencies ++= Seq(
       "newspipe" %% "newspipe-runtime-contract" % "0.1.0",
+      "newspipe" %% "newspipe-spark-runtime" % "0.1.0",
       "com.rometools" % "rome" % "2.1.0",
       "io.circe" %% "circe-core" % "0.14.10",
       "io.circe" %% "circe-generic" % "0.14.10",
