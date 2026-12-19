@@ -30,3 +30,13 @@ final class ConsoleRendererSpec extends AnyFunSuite:
     val text: String = output(renderer => renderer.render(event.copy(message = "x" * 200)), RendererConfig(animated = false, color = false, width = 40))
     assert(text.contains("x" * 40))
     assert(!text.contains("x" * 41))
+
+  test("detect without a console stays plain and reads the width from COLUMNS"):
+    val detected: RendererConfig = RendererConfig.detect(None, Map("COLUMNS" -> "80"))
+    assert(!detected.animated)
+    assert(!detected.color)
+    assert(detected.width == 80)
+
+  test("detect clamps a too-narrow COLUMNS to the default width"):
+    assert(RendererConfig.detect(None, Map("COLUMNS" -> "10")).width == 120)
+    assert(RendererConfig.detect(None, Map.empty[String, String]).width == 120)

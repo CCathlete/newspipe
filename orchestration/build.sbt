@@ -19,6 +19,10 @@ lazy val root = (project in file("."))
       "newspipe" %% "newspipe-ingestion" % "0.2.0-SNAPSHOT",
       "newspipe" %% "newspipe-enrichment" % "0.2.0-SNAPSHOT",
       "ch.qos.logback" % "logback-classic" % "1.5.8",
+      // S3A ships Provided in the pipelines; the orchestrator hosts their one
+      // JVM now, so it must carry the same jar on its runtime classpath
+      // (Bronze writes to RustFS through s3a://).
+      ("org.apache.hadoop" % "hadoop-aws" % "3.3.4" % Provided),
       "org.scalatest" %% "scalatest" % "3.2.19" % Test
     ),
     Test / fork := true,
@@ -42,3 +46,21 @@ lazy val root = (project in file("."))
       "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
     )
   )
+
+// One self-contained jar so `newspipe` is a single CLI without sbt at runtime.
+Compile / mainClass := Some("newspipe.orchestration.Main")
+assembly / mainClass := Some("newspipe.orchestration.Main")
+assembly / assemblyJarName := "newspipe-orchestrator.jar"
+assembly / assemblyOutputPath := baseDirectory.value / "target" / "newspipe-orchestrator.jar"
+assembly / test := {}
+// The pipelines' Spark and hadoop-aws jars are Provided, so assemble from the
+// Compile classpath to ship them in the fat jar.
+assembly / fullClasspath := (Compile / fullClasspath).value
+assembly / assemblyMergeStrategy := {
+  case path if path.startsWith("META-INF/services/") => MergeStrategy.concat
+  case path if path.startsWith("META-INF/") => MergeStrategy.discard
+  case "reference.conf" => MergeStrategy.concat
+  case "application.conf" => MergeStrategy.concat
+  case "module-info.class" => MergeStrategy.discard
+  case _ => MergeStrategy.first
+}
