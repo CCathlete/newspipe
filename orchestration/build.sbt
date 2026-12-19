@@ -64,3 +64,26 @@ assembly / assemblyMergeStrategy := {
   case "module-info.class" => MergeStrategy.discard
   case _ => MergeStrategy.first
 }
+
+// Install a `newspipe` launcher on every assembly so a rebuilt orchestrator is
+// immediately usable from PATH. NEWSPIPE_LAUNCHER_DIR overrides the directory.
+lazy val installLauncher = taskKey[Unit]("Install the newspipe launcher into the install directory")
+installLauncher := {
+  val jar: java.io.File = (assembly / assemblyOutputPath).value
+  val installDir: java.io.File = sys.env.get("NEWSPIPE_LAUNCHER_DIR") match {
+    case Some(directory) => new java.io.File(directory)
+    case None => new java.io.File(sys.props("user.home"), ".local/bin")
+  }
+  val launcher: java.io.File = installDir / "newspipe"
+  val script: String =
+    "#!/usr/bin/env bash\n" +
+      "exec java -jar \"" + jar.getAbsolutePath + "\" \"$@\"\n"
+  IO.createDirectory(installDir)
+  IO.write(launcher, script)
+  launcher.setExecutable(true)
+  streams.value.log.info("installed newspipe launcher at " + launcher.getAbsolutePath)
+}
+
+// Extend the existing assembly task with a dependency on the launcher install;
+// the right-hand `assembly` is the previous definition, so there is no cycle.
+assembly := assembly.dependsOn(installLauncher).value
