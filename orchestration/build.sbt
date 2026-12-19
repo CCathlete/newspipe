@@ -65,6 +65,7 @@ assembly / assemblyMergeStrategy := {
   case "reference.conf" => MergeStrategy.concat
   case "application.conf" => MergeStrategy.concat
   case "module-info.class" => MergeStrategy.discard
+  case path if path.startsWith("newspipe/") => MergeStrategy.deduplicate
   case _ => MergeStrategy.first
 }
 

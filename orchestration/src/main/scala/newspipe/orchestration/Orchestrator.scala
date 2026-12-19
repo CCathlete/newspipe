@@ -45,7 +45,7 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
       workers.submit(new Runnable {
         def run(): Unit =
           try plugin.run(context)
-          catch case error: Exception => probe.emit(plugin.name, LogLevel.Error, "plugin failed: " + error.getMessage)
+          catch case error: Throwable => probe.emit(plugin.name, LogLevel.Error, "plugin failed: " + error.getClass.getName + ": " + Option(error.getMessage).getOrElse(""))
           finally
             plugin.stop()
             done.countDown()

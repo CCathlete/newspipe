@@ -27,6 +27,6 @@ final class PluginRegistry(entries: List[RegisteredPlugin]):
 
 object PluginRegistry:
   def default: PluginRegistry = new PluginRegistry(List(
-    RegisteredPlugin("ingestion", () => new newspipe.plugin.IngestionPlugin()),
-    RegisteredPlugin("enrichment", () => new newspipe.plugin.EnrichmentPlugin())
+    RegisteredPlugin("ingestion", () => new newspipe.ingestion.plugin.IngestionPlugin()),
+    RegisteredPlugin("enrichment", () => new newspipe.enrichment.plugin.EnrichmentPlugin())
   ))
