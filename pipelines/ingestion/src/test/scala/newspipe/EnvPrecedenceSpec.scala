@@ -11,24 +11,21 @@ import java.nio.file.{Files, Path}
 class EnvPrecedenceSpec extends AnyFunSpec with Matchers:
   private val confDir: Path = Files.createTempDirectory("env-conf").resolve("conf")
   Files.createDirectories(confDir)
-  Files.writeString(
-    confDir.resolve("ingestion.conf"),
-    """
-      newspipe {
-        feeds = ["http://conf/only"]
-        poll-interval-seconds = 300
-        kafka { bootstrap-servers = "localhost:9092", raw-topic = "raw_rss" }
-        bronze { path = "s3a://lakehouse/bronze/news" }
-        spark { master = "local[*]" }
-        s3 {
-          endpoint = "http://conf:9000"
-          path-style-access = true
-          access-key = "confkey"
-          secret-key = "confsecret"
-          bucket = "confbucket"
-        }
-      }
-    """.stripMargin, StandardCharsets.UTF_8)
+  private val configText: String = List(
+    "newspipe {",
+    "  feeds = [\"http://conf/only\"]",
+    "  poll-interval-seconds = 300",
+    "  bronze { path = \"s3a://lakehouse/bronze/news\" }",
+    "  s3 {",
+    "    endpoint = \"http://conf:9000\"",
+    "    path-style-access = true",
+    "    access-key = \"confkey\"",
+    "    secret-key = \"confsecret\"",
+    "    bucket = \"confbucket\"",
+    "  }",
+    "}"
+  ).mkString("\n")
+  Files.writeString(confDir.resolve("ingestion.conf"), configText, StandardCharsets.UTF_8)
   private val cfg = ConfigFactory.parseFile(confDir.resolve("ingestion.conf").toFile).resolve().getConfig("newspipe")
 
   describe("ARCH.DOTENV.MERGE") {

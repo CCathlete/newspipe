@@ -47,6 +47,4 @@ trait DependencyProbe:
   def name: String
   def check(): ProbeResult
 
-trait KafkaReadinessProbe extends DependencyProbe
-
 trait ObjectStoreReadinessProbe extends DependencyProbe

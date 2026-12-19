@@ -9,10 +9,7 @@ import scala.jdk.CollectionConverters.*
 final case class EnvConfig(
     feeds: List[String],
     pollIntervalSeconds: Long,
-    kafkaBootstrap: String,
-    rawTopic: String,
     bronzePath: String,
-    sparkMaster: String,
     s3Endpoint: String,
     s3PathStyle: Boolean,
     s3AccessKey: String,
@@ -56,10 +53,7 @@ object Env:
       feeds = pick("NEWSPIPE_FEEDS", cfg.getStringList("feeds").asScala.mkString(","))
         .split(",").toList.map(_.trim).filter(_.nonEmpty),
       pollIntervalSeconds = pickLong("NEWSPIPE_POLL_INTERVAL_SECONDS", cfg.getLong("poll-interval-seconds")),
-      kafkaBootstrap = pick("NEWSPIPE_KAFKA_BOOTSTRAP", cfg.getString("kafka.bootstrap-servers")),
-      rawTopic = pick("NEWSPIPE_RAW_TOPIC", cfg.getString("kafka.raw-topic")),
       bronzePath = pick("NEWSPIPE_BRONZE_PATH", cfg.getString("bronze.path")),
-      sparkMaster = pick("NEWSPIPE_SPARK_MASTER", cfg.getString("spark.master")),
       s3Endpoint = pick("NEWSPIPE_S3_ENDPOINT", cfg.getString("s3.endpoint")),
       s3PathStyle = pickBool("NEWSPIPE_S3_PATH_STYLE", cfg.getBoolean("s3.path-style-access")),
       s3AccessKey = pick("NEWSPIPE_S3_ACCESS_KEY", cfg.getString("s3.access-key")),

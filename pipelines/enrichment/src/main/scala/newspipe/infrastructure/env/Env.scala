@@ -6,14 +6,10 @@ import newspipe.infrastructure.conf.ConfLoader
 import java.nio.file.Paths
 
 final case class EnvConfig(
-    groupId: String,
     pollIntervalSeconds: Long,
-    kafkaBootstrap: String,
-    rawTopic: String,
     bronzePath: String,
     silverPath: String,
     goldPath: String,
-    sparkMaster: String,
     s3Endpoint: String,
     s3PathStyle: Boolean,
     s3AccessKey: String,
@@ -42,14 +38,10 @@ object Env:
       sys.env.get(key).map(_.toBoolean).orElse(dot.get(key).map(_.toBoolean)).getOrElse(fallback)
 
     EnvConfig(
-      groupId = pick("NEWSPIPE_KAFKA_GROUP_ID", cfg.getString("kafka.group-id")),
       pollIntervalSeconds = pickLong("NEWSPIPE_POLL_INTERVAL_SECONDS", cfg.getLong("poll-interval-seconds")),
-      kafkaBootstrap = pick("NEWSPIPE_KAFKA_BOOTSTRAP", cfg.getString("kafka.bootstrap-servers")),
-      rawTopic = pick("NEWSPIPE_RAW_TOPIC", cfg.getString("kafka.raw-topic")),
       bronzePath = pick("NEWSPIPE_BRONZE_PATH", cfg.getString("bronze.path")),
       silverPath = pick("NEWSPIPE_SILVER_PATH", cfg.getString("silver.path")),
       goldPath = pick("NEWSPIPE_GOLD_PATH", cfg.getString("gold.path")),
-      sparkMaster = pick("NEWSPIPE_SPARK_MASTER", cfg.getString("spark.master")),
       s3Endpoint = pick("NEWSPIPE_S3_ENDPOINT", cfg.getString("s3.endpoint")),
       s3PathStyle = pickBool("NEWSPIPE_S3_PATH_STYLE", cfg.getBoolean("s3.path-style-access")),
       s3AccessKey = pick("NEWSPIPE_S3_ACCESS_KEY", cfg.getString("s3.access-key")),
