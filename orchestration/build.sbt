@@ -79,9 +79,10 @@ installLauncher := {
   }
   val launcher: java.io.File = installDir / "newspipe"
   val opens: String = sparkModuleOpens.mkString(" ")
+  val logback: java.io.File = baseDirectory.value.getParentFile / "conf" / "logback.xml"
   val script: String =
     "#!/usr/bin/env bash\n" +
-      "exec java " + opens + " -jar \"" + jar.getAbsolutePath + "\" \"$@\"\n"
+      "exec java " + opens + " -Dlogback.configurationFile=\"" + logback.getAbsolutePath + "\" -jar \"" + jar.getAbsolutePath + "\" \"$@\"\n"
   IO.createDirectory(installDir)
   IO.write(launcher, script)
   launcher.setExecutable(true)
