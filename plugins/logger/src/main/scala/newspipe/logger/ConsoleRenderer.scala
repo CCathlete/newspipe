@@ -2,11 +2,21 @@ package newspipe.logger
 
 import java.io.PrintStream
 
+trait Terminal:
+  def interactive: Boolean
+
+object Terminal:
+  private object Attached extends Terminal:
+    def interactive: Boolean = true
+
+  def console(console: Option[java.io.Console]): Option[Terminal] =
+    console.map(_ => Attached)
+
 final case class RendererConfig(animated: Boolean, color: Boolean, width: Int)
 
 object RendererConfig:
-  def detect(console: Option[java.io.Console], environment: Map[String, String]): RendererConfig =
-    val terminal: Boolean = console.isDefined
+  def detect(console: Option[Terminal], environment: Map[String, String]): RendererConfig =
+    val terminal: Boolean = console.exists(_.interactive)
     RendererConfig(
       animated = terminal,
       color = terminal,

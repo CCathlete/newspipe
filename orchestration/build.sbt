@@ -8,6 +8,23 @@ ThisBuild / scalaVersion := "3.3.4"
 // binary-compatible scala-xml_2.13 satisfies both (same fix as the pipelines).
 ThisBuild / excludeDependencies += ExclusionRule("org.scala-lang.modules", "scala-xml_3")
 
+// JVM module opens Spark needs on JDK 17+; shared by `sbt run` and the launcher.
+lazy val sparkModuleOpens: Seq[String] = Seq(
+  "--add-opens=java.base/java.lang=ALL-UNNAMED",
+  "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
+  "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
+  "--add-opens=java.base/java.io=ALL-UNNAMED",
+  "--add-opens=java.base/java.net=ALL-UNNAMED",
+  "--add-opens=java.base/java.nio=ALL-UNNAMED",
+  "--add-opens=java.base/java.util=ALL-UNNAMED",
+  "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
+  "--add-opens=java.base/java.util.regex=ALL-UNNAMED",
+  "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+  "--add-opens=java.base/sun.nio.cs=ALL-UNNAMED",
+  "--add-opens=java.base/sun.security.action=ALL-UNNAMED",
+  "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
+)
+
 lazy val root = (project in file("."))
   .settings(
     name := "newspipe-orchestration",
@@ -30,21 +47,7 @@ lazy val root = (project in file("."))
     // same module opens the pipeline builds use; without them Spark startup
     // dies with IllegalAccessError on sun.nio.ch under JDK 17+.
     run / fork := true,
-    run / javaOptions ++= Seq(
-      "--add-opens=java.base/java.lang=ALL-UNNAMED",
-      "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
-      "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
-      "--add-opens=java.base/java.io=ALL-UNNAMED",
-      "--add-opens=java.base/java.net=ALL-UNNAMED",
-      "--add-opens=java.base/java.nio=ALL-UNNAMED",
-      "--add-opens=java.base/java.util=ALL-UNNAMED",
-      "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
-      "--add-opens=java.base/java.util.regex=ALL-UNNAMED",
-      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
-      "--add-opens=java.base/sun.nio.cs=ALL-UNNAMED",
-      "--add-opens=java.base/sun.security.action=ALL-UNNAMED",
-      "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
-    )
+    run / javaOptions ++= sparkModuleOpens
   )
 
 // One self-contained jar so `newspipe` is a single CLI without sbt at runtime.
@@ -75,9 +78,10 @@ installLauncher := {
     case None => new java.io.File(sys.props("user.home"), ".local/bin")
   }
   val launcher: java.io.File = installDir / "newspipe"
+  val opens: String = sparkModuleOpens.mkString(" ")
   val script: String =
     "#!/usr/bin/env bash\n" +
-      "exec java -jar \"" + jar.getAbsolutePath + "\" \"$@\"\n"
+      "exec java " + opens + " -jar \"" + jar.getAbsolutePath + "\" \"$@\"\n"
   IO.createDirectory(installDir)
   IO.write(launcher, script)
   launcher.setExecutable(true)

@@ -44,7 +44,8 @@ final class DeterminismSpec extends AnyFunSuite:
       new LeadSummary(),
       bronze,
       new MemorySilver,
-      new MemoryGold
+      new MemoryGold,
+      new RecordingProbe
     )
     service.runOnce(now)
     bronze

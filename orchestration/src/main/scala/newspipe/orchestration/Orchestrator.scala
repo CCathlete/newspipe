@@ -1,7 +1,7 @@
 package newspipe.orchestration
 
 import newspipe.contract.{LogLevel, PipelinePlugin, RuntimeContext, RuntimeSettings}
-import newspipe.logger.{ConsoleRenderer, EventStore, LoggerProbe, LoggerServer, RendererConfig}
+import newspipe.logger.{ConsoleRenderer, EventStore, LoggerProbe, LoggerServer, RendererConfig, Terminal}
 import newspipe.queue.InProcessQueue
 import newspipe.runtime.spark.{SparkRuntime, SparkRuntimeConfig}
 import org.apache.spark.sql.SparkSession
@@ -25,7 +25,7 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
   private val stopping: AtomicBoolean = new AtomicBoolean(false)
   private val done: CountDownLatch = new CountDownLatch(config.pluginNames.size)
   private val queue: InProcessQueue[String] = InProcessQueue[String](config.queueCapacity)
-  private val renderer: ConsoleRenderer = new ConsoleRenderer(RendererConfig.detect(Option(System.console()), sys.env), System.out)
+  private val renderer: ConsoleRenderer = new ConsoleRenderer(RendererConfig.detect(Terminal.console(Option(System.console())), sys.env), System.out)
   private val store: EventStore = new EventStore(config.logDatabase, config.logBuffer)
   private val server: LoggerServer = new LoggerServer(config.loggerPort, store, event => renderer.render(event))
   private val probe: LoggerProbe = LoggerProbe.grpc(server.port, config.logBuffer, System.err)
@@ -40,6 +40,7 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
     RuntimeContext(queue, sparkRuntime, probe, RuntimeSettings(Map.empty[String, String]), () => stopping.get())
 
   def start(): Unit =
+    probe.emit("orchestrator", LogLevel.Info, "starting plugins: " + config.pluginNames.mkString(", "))
     plugins.foreach { plugin =>
       workers.submit(new Runnable {
         def run(): Unit =
@@ -55,6 +56,7 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
 
   def stop(): Unit =
     if stopping.compareAndSet(false, true) then
+      probe.emit("orchestrator", LogLevel.Info, "stopping")
       plugins.foreach(_.stop())
       workers.shutdownNow()
       workers.awaitTermination(10L, TimeUnit.SECONDS)

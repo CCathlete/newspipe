@@ -1,7 +1,7 @@
 package newspipe.application.services
 
-import com.typesafe.scalalogging.LazyLogging
 import newspipe.application.ports.*
+import newspipe.contract.{LogLevel, LogProbe}
 import newspipe.domain.models.{BronzeUnit, Enrichment, FacetValue, RssItem, Term}
 import newspipe.domain.valueObjects.Language
 
@@ -17,8 +17,9 @@ final class EnrichmentService(
     summarizer: Summarizer,
     bronze: BronzeMergeSink,
     silver: SilverSink,
-    gold: GoldSink
-) extends LazyLogging:
+    gold: GoldSink,
+    probe: LogProbe
+):
   private val MaxTextLength: Int = 20000
 
   def runOnce(now: Instant): PollReport =
@@ -29,7 +30,7 @@ final class EnrichmentService(
     val aggregated: Int = gold.aggregate(units)
     consumer.commit()
     val failed: Int = items.size - units.size
-    logger.info("poll wrote bronze=" + merged + " silver=" + normalized + " gold=" + aggregated + " failed=" + failed)
+    probe.emit("enrichment", LogLevel.Info, "poll wrote bronze=" + merged + " silver=" + normalized + " gold=" + aggregated + " failed=" + failed)
     PollReport(merged, units.size, failed)
 
   private def enrich(item: RssItem, now: Instant): Either[String, BronzeUnit] =

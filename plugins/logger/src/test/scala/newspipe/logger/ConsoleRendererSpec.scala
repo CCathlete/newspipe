@@ -13,6 +13,9 @@ final class ConsoleRendererSpec extends AnyFunSuite:
     renderer.close()
     bytes.toString("UTF-8")
 
+  private final class FakeConsole extends Terminal:
+    def interactive: Boolean = true
+
   private val event: LogEvent = LogEvent(1L, 0L, "ingestion", "INFO", "poll wrote 3 bronze units")
 
   test("piped output is plain with no ANSI escapes"):
@@ -30,6 +33,12 @@ final class ConsoleRendererSpec extends AnyFunSuite:
     val text: String = output(renderer => renderer.render(event.copy(message = "x" * 200)), RendererConfig(animated = false, color = false, width = 40))
     assert(text.contains("x" * 40))
     assert(!text.contains("x" * 41))
+
+  test("detect with an attached console animates and colors"):
+    val detected: RendererConfig = RendererConfig.detect(Some(new FakeConsole), Map("COLUMNS" -> "100"))
+    assert(detected.animated)
+    assert(detected.color)
+    assert(detected.width == 100)
 
   test("detect without a console stays plain and reads the width from COLUMNS"):
     val detected: RendererConfig = RendererConfig.detect(None, Map("COLUMNS" -> "80"))

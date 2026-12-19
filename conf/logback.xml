@@ -10,6 +10,8 @@
   <logger name="org.apache.hadoop" level="WARN"/>
   <logger name="org.sparkproject" level="WARN"/>
   <logger name="io.delta" level="WARN"/>
+  <logger name="io.netty" level="WARN"/>
+  <logger name="io.grpc" level="WARN"/>
 
   <root level="WARN">
     <appender-ref ref="STDOUT"/>

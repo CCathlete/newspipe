@@ -2,6 +2,7 @@ package newspipe
 
 import newspipe.application.ports.*
 import newspipe.application.services.EnrichmentService
+import newspipe.contract.LogLevel
 import newspipe.domain.models.*
 import org.scalatest.funsuite.AnyFunSuite
 
@@ -46,6 +47,7 @@ final class AnalyzerFailureSpec extends AnyFunSuite:
 
   test("a throwing and a rejecting analyzer become diagnostics without aborting the batch") {
     val bronze: MemoryBronze = new MemoryBronze
+    val probe: RecordingProbe = new RecordingProbe
     val service: EnrichmentService = new EnrichmentService(
       new BatchConsumer,
       new FixedDetector,
@@ -53,12 +55,16 @@ final class AnalyzerFailureSpec extends AnyFunSuite:
       new FixedSummary,
       bronze,
       new SilverSink { def normalize(values: List[BronzeUnit]): Int = values.size },
-      new GoldSink { def aggregate(values: List[BronzeUnit]): Int = values.size }
+      new GoldSink { def aggregate(values: List[BronzeUnit]): Int = values.size },
+      probe
     )
     val report = service.runOnce(now)
     assert(report.enriched == 2)
     assert(report.failed == 0)
     assert(bronze.units.size == 2)
+    assert(probe.events.exists { case (source, level, message) =>
+      source == "enrichment" && level == LogLevel.Info && message.contains("poll wrote bronze=")
+    })
     bronze.units.foreach { unit =>
       val diagnostics: Option[FacetValue] = unit.enrichment.facets.get("diagnostics")
       assert(diagnostics.exists {

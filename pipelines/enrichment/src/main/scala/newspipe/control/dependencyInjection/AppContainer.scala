@@ -32,7 +32,7 @@ final class AppContainer(env: EnvConfig, context: RuntimeContext[SparkSession]):
   val bronze: BronzeMergeSink = new DeltaEnrichmentSink(spark, env.bronzePath)
   val silver: SilverSink = new DeltaSilverSink(spark, env.silverPath)
   val gold: GoldSink = new DeltaGoldSink(spark, env.silverPath, env.goldPath)
-  val service: EnrichmentService = new EnrichmentService(consumer, detector, analyzers, summarizer, bronze, silver, gold)
+  val service: EnrichmentService = new EnrichmentService(consumer, detector, analyzers, summarizer, bronze, silver, gold, context.probe)
   val readiness: ReadinessGate = new ReadinessGate(
     List(new HttpObjectStoreReadinessProbe(env.s3Endpoint, env.s3Bucket, 3000)),
     maxWait = 60.seconds,

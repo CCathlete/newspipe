@@ -14,7 +14,7 @@ final class SubprocessInfra(
     stateFile: Path
 ) extends InfraPort:
   def up(): Either[String, Readiness] =
-    runner.run(List("terraform", "apply", "-auto-approve"), infraRoot) match
+    runner.run(SubprocessInfra.Apply, infraRoot) match
       case Left(error) => Left(error)
       case Right(code) if code != 0 => Left("terraform apply exited " + code.toString)
       case Right(_) => Right(readiness)
@@ -27,7 +27,12 @@ final class SubprocessInfra(
     readState().map {
       case None => 0
       case Some(state) => terminate(state.pid)
-    }.flatMap(stopped => clear().map(_ => stopped))
+    }.flatMap { stopped =>
+      runner.run(SubprocessInfra.Destroy, infraRoot) match
+        case Left(error) => Left(error)
+        case Right(code) if code != 0 => Left("terraform destroy exited " + code.toString)
+        case Right(_) => clear().map(_ => stopped)
+    }
 
   def status(): Either[String, InfraStatus] =
     readState().map(state => InfraStatus(readiness, state))
@@ -80,6 +85,14 @@ object SubprocessInfra:
   val InfraRoot: Path = Paths.get(System.getProperty("user.home"), "Repos", "pipeline_infra")
   val StateFile: Path = Paths.get("/tmp", "newspipe-launcher.state")
   val RustfsHealth: URI = URI.create("http://localhost:9000/health")
+  val Apply: List[String] = List("terraform", "apply", "-auto-approve")
+  val Destroy: List[String] = List(
+    "terraform",
+    "destroy",
+    "-auto-approve",
+    "-target=docker_container.rustfs_init",
+    "-target=docker_container.rustfs"
+  )
 
   def storeReachable(): Boolean =
     val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2L)).build()
