@@ -89,6 +89,42 @@ installLauncher := {
   streams.value.log.info("installed newspipe launcher at " + launcher.getAbsolutePath)
 }
 
-// Extend the existing assembly task with a dependency on the launcher install;
-// the right-hand `assembly` is the previous definition, so there is no cycle.
-assembly := assembly.dependsOn(installLauncher).value
+// A consumed newspipe artifact is stale when the module's newest src/main
+// source is newer than the jar published in ~/.ivy2/local. Assembly must fail
+// then: it would otherwise embed old pipeline code silently (2026-12-19 run).
+lazy val verifyFreshDependencies = taskKey[Unit]("Fail when a consumed newspipe artifact is older than its module sources")
+
+def allFiles(dir: java.io.File): Seq[java.io.File] =
+  Option(dir.listFiles()).toSeq.flatMap(entries => entries.toSeq.flatMap(entry => if (entry.isDirectory) allFiles(entry) else Seq(entry)))
+
+def newestSource(module: java.io.File): Long = {
+  val sources: Seq[java.io.File] = allFiles(module / "src" / "main").filter(f => f.getName.endsWith(".scala") || f.getName.endsWith(".java"))
+  if (sources.isEmpty) 0L else sources.map(_.lastModified()).max
+}
+
+verifyFreshDependencies := {
+  val root: java.io.File = baseDirectory.value.getParentFile
+  val modules: Map[String, java.io.File] = Map(
+    "newspipe-runtime-contract" -> root / "plugins" / "runtime-contract",
+    "newspipe-queue" -> root / "plugins" / "queue",
+    "newspipe-spark-runtime" -> root / "plugins" / "spark-runtime",
+    "newspipe-logger" -> root / "plugins" / "logger",
+    "newspipe-ingestion" -> root / "pipelines" / "ingestion",
+    "newspipe-enrichment" -> root / "pipelines" / "enrichment"
+  )
+  val consumed: Seq[java.io.File] = (Compile / fullClasspath).value.map(_.data).filter { jar =>
+    jar.getName.endsWith(".jar") && modules.keys.exists(name => jar.getName.startsWith(name + "_"))
+  }
+  val stale: Seq[String] = consumed.flatMap { jar =>
+    val moduleName: String = modules.keys.find(name => jar.getName.startsWith(name + "_")).getOrElse("")
+    if (newestSource(modules(moduleName)) > jar.lastModified()) Some(moduleName) else None
+  }.distinct
+  if (stale.nonEmpty)
+    sys.error("stale local artifacts for " + stale.mkString(", ") + ": run `sbt publishLocal` in each module or `scripts/build-newspipe.sh` before assembling")
+  else streams.value.log.info("local newspipe artifacts are newer than their module sources")
+}
+
+// Extend the existing assembly task with a dependency on the freshness guard
+// and the launcher install; the right-hand `assembly` is the previous
+// definition, so there is no cycle.
+assembly := assembly.dependsOn(verifyFreshDependencies, installLauncher).value

@@ -10,7 +10,6 @@ import newspipe.infrastructure.env.EnvConfig
 import newspipe.infrastructure.gold.DeltaGoldSink
 import newspipe.infrastructure.queue.{QueueRawConsumer, ReplayingRawConsumer}
 import newspipe.infrastructure.silver.DeltaSilverSink
-import newspipe.runtime.spark.S3AConfiguration
 import org.apache.spark.sql.SparkSession
 
 import scala.concurrent.duration.*
@@ -18,9 +17,9 @@ import scala.concurrent.duration.*
 final class AppContainer(env: EnvConfig, context: RuntimeContext[SparkSession]):
   val spark: SparkSession = context.sessions.session()
   private val objectStoreConfigured: Unit =
-    S3AConfiguration(spark.sparkContext.hadoopConfiguration, env.s3Endpoint, env.s3PathStyle, env.s3AccessKey, env.s3SecretKey)
+    context.objectStore.configure(env.s3Endpoint, env.s3PathStyle, env.s3AccessKey, env.s3SecretKey)
   val pollMillis: Long = env.pollIntervalSeconds * 1000L
-  val replay: List[RssItem] = new BronzeReplaySource(spark, env.bronzePath).load()
+  val replay: List[RssItem] = new BronzeReplaySource(spark, env.bronzePath, context.probe).load()
   val consumer: RawConsumer = new ReplayingRawConsumer(new QueueRawConsumer(context.queue, 20), replay)
   val detector: LanguageDetector = new LinguaLanguageDetector
   val summarizer: Summarizer = new LeadSummary()

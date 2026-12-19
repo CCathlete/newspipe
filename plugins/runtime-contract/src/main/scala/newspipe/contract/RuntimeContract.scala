@@ -15,6 +15,9 @@ trait Queue[A]:
 trait SessionProvider[S]:
   def session(): S
 
+trait ObjectStoreConfigurator:
+  def configure(endpoint: String, pathStyle: Boolean, accessKey: String, secretKey: String): Unit
+
 trait LogProbe:
   def emit(source: String, level: LogLevel, message: String): Unit
   def dropped: Long
@@ -28,6 +31,7 @@ final case class RuntimeSettings(values: Map[String, String]):
 final case class RuntimeContext[S](
     queue: Queue[String],
     sessions: SessionProvider[S],
+    objectStore: ObjectStoreConfigurator,
     probe: LogProbe,
     settings: RuntimeSettings,
     stopping: () => Boolean

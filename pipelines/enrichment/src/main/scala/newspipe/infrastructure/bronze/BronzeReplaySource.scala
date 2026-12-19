@@ -1,20 +1,25 @@
 package newspipe.infrastructure.bronze
 
+import newspipe.contract.{LogLevel, LogProbe}
 import newspipe.domain.models.RssItem
 import org.apache.spark.sql.{Row, SparkSession}
 
 import java.time.Instant
-import scala.util.Try
+import scala.util.{Failure, Success, Try}
 
-final class BronzeReplaySource(spark: SparkSession, bronzePath: String):
+final class BronzeReplaySource(spark: SparkSession, bronzePath: String, probe: LogProbe):
   def load(): List[RssItem] =
-    Try {
-      val rows: Array[Row] = spark.read.format("delta").load(bronzePath)
+    val rows: Try[Array[Row]] = Try {
+      spark.read.format("delta").load(bronzePath)
         .select("id", "feed_url", "article_url", "title", "content", "published_at")
         .where("language IS NULL OR language = 'und'")
         .collect()
-      rows.toList.map(toItem)
-    }.getOrElse(Nil)
+    }
+    rows match
+      case Success(collected) => collected.toList.map(toItem)
+      case Failure(error) =>
+        probe.emit("enrichment", LogLevel.Warn, "bronze replay failed at " + bronzePath + ": " + error.getClass.getSimpleName + ": " + Option(error.getMessage).getOrElse(""))
+        Nil
 
   private def toItem(row: Row): RssItem =
     RssItem(

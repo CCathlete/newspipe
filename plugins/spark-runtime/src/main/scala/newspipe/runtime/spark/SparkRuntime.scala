@@ -1,6 +1,6 @@
 package newspipe.runtime.spark
 
-import newspipe.contract.SessionProvider
+import newspipe.contract.{ObjectStoreConfigurator, SessionProvider}
 import org.apache.spark.sql.SparkSession
 
 final case class SparkRuntimeConfig(
@@ -22,7 +22,7 @@ object SparkRuntimeConfig:
       defaultParallelism = safeCores
     )
 
-final class SparkRuntime private (config: SparkRuntimeConfig) extends SessionProvider[SparkSession] with AutoCloseable:
+final class SparkRuntime private (config: SparkRuntimeConfig) extends SessionProvider[SparkSession] with ObjectStoreConfigurator with AutoCloseable:
   private val spark: SparkSession =
     SparkSession.builder()
       .appName(config.appName)
@@ -37,6 +37,9 @@ final class SparkRuntime private (config: SparkRuntimeConfig) extends SessionPro
   def session(): SparkSession = spark
 
   def raw: SparkSession = spark
+
+  def configure(endpoint: String, pathStyle: Boolean, accessKey: String, secretKey: String): Unit =
+    S3AConfiguration(spark.sparkContext.hadoopConfiguration, endpoint, pathStyle, accessKey, secretKey)
 
   def close(): Unit = spark.stop()
 

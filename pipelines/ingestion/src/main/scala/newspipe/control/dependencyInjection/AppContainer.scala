@@ -7,7 +7,6 @@ import newspipe.infrastructure.bronze.{DeltaBronzeSink, HttpObjectStoreReadiness
 import newspipe.infrastructure.env.EnvConfig
 import newspipe.infrastructure.rss.{RomeRssClient, ValidatedRssSource}
 import newspipe.infrastructure.source.{JavaHttpFeedProbe, JsonSourceManifestReader, JsonValidationResultStore, RomeFeedValidator}
-import newspipe.runtime.spark.S3AConfiguration
 import org.apache.spark.sql.SparkSession
 
 import java.time.Duration
@@ -16,7 +15,7 @@ import scala.concurrent.duration.*
 final class AppContainer(env: EnvConfig, context: RuntimeContext[SparkSession]):
   val spark: SparkSession = context.sessions.session()
   private val objectStoreConfigured: Unit =
-    S3AConfiguration(spark.sparkContext.hadoopConfiguration, env.s3Endpoint, env.s3PathStyle, env.s3AccessKey, env.s3SecretKey)
+    context.objectStore.configure(env.s3Endpoint, env.s3PathStyle, env.s3AccessKey, env.s3SecretKey)
   val pollMillis: Long = env.pollIntervalSeconds * 1000L
   val rss: RomeRssClient = new RomeRssClient(env.feeds)
   val sink: BronzeSink = new DeltaBronzeSink(spark, env.bronzePath)

@@ -22,6 +22,11 @@ final class RuntimeContractSpec extends AnyFunSuite:
     def dropped: Long = 0L
     def close(): Unit = ()
 
+  private final class StubObjectStore extends ObjectStoreConfigurator:
+    val calls: scala.collection.mutable.ArrayBuffer[String] = scala.collection.mutable.ArrayBuffer.empty[String]
+    def configure(endpoint: String, pathStyle: Boolean, accessKey: String, secretKey: String): Unit =
+      calls += endpoint + ":" + pathStyle.toString + ":" + accessKey + ":" + secretKey
+
   test("RuntimeSettings reads an int and falls back on a missing key"):
     val settings: RuntimeSettings = RuntimeSettings(Map("workers" -> "4"))
     assert(settings.int("workers", 1) == 4)
@@ -37,6 +42,9 @@ final class RuntimeContractSpec extends AnyFunSuite:
   test("RuntimeContext carries the session type without a cast"):
     val sessions: SessionProvider[String] = new SessionProvider[String]:
       def session(): String = "spark-handle"
-    val context: RuntimeContext[String] = RuntimeContext(new StubQueue, sessions, new StubProbe, RuntimeSettings(Map.empty[String, String]), () => false)
+    val objectStore: StubObjectStore = new StubObjectStore
+    val context: RuntimeContext[String] = RuntimeContext(new StubQueue, sessions, objectStore, new StubProbe, RuntimeSettings(Map.empty[String, String]), () => false)
     assert(context.sessions.session() == "spark-handle")
+    context.objectStore.configure("http://localhost:9000", true, "minioadmin", "minioadminpassword")
+    assert(objectStore.calls == List("http://localhost:9000:true:minioadmin:minioadminpassword"))
     assert(!context.stopping())

@@ -37,7 +37,7 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
       case Left(error) => throw new IllegalArgumentException(error)
 
   val context: RuntimeContext[SparkSession] =
-    RuntimeContext(queue, sparkRuntime, probe, RuntimeSettings(Map.empty[String, String]), () => stopping.get())
+    RuntimeContext(queue, sparkRuntime, sparkRuntime, probe, RuntimeSettings(Map.empty[String, String]), () => stopping.get())
 
   def start(): Unit =
     probe.emit("orchestrator", LogLevel.Info, "starting plugins: " + config.pluginNames.mkString(", "))
