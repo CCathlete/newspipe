@@ -36,6 +36,10 @@ final class ConsoleRenderer(config: RendererConfig, out: PrintStream) extends Au
 
   def status(text: String): Unit = synchronized { status = text }
 
+  def stageTitle(stage: String, index: Int): String =
+    val palette: List[String] = List("36", "35", "33", "32", "34", "31")
+    paint(palette(Math.floorMod(index, palette.size)), stage)
+
   def frame(tick: Int): Unit = synchronized {
     lastTick = tick
     if config.animated then

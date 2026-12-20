@@ -29,7 +29,9 @@ final class IngestionPlugin extends PipelinePlugin[SparkSession]:
       val service: IngestionService = app.validatedService(scanReport.usableUrls)
       while !context.stopping() do
         try
+          context.metrics.pending(name, 0L)
           val written: Int = service.runOnce(Instant.now())
+          context.metrics.ok(name, written.toLong)
           context.probe.emit(name, LogLevel.Info, "poll wrote " + written + " bronze units")
         catch case error: Exception => context.probe.emit(name, LogLevel.Error, "poll iteration failed: " + error.getMessage)
         Thread.sleep(Math.max(1L, app.pollMillis))

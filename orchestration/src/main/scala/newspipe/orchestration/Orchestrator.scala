@@ -1,6 +1,6 @@
 package newspipe.orchestration
 
-import newspipe.contract.{LogLevel, PipelinePlugin, RuntimeContext, RuntimeSettings}
+import newspipe.contract.{LogLevel, PipelinePlugin, RuntimeContext, RuntimeSettings, StageMetrics, StageTotals}
 import newspipe.logger.{ConsoleRenderer, EventStore, LoggerProbe, LoggerServer, RendererConfig, StatusTicker, Terminal}
 import newspipe.queue.InProcessQueue
 import newspipe.runtime.spark.{SparkRuntime, SparkRuntimeConfig}
@@ -34,7 +34,11 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
   private val workers: ExecutorService = Executors.newFixedThreadPool(config.workerThreads)
 
   private def statusLine: String =
-    "queue=" + queue.size + " dropped=" + probe.dropped + " plugins=" + config.pluginNames.mkString(",")
+    val stages: List[(String, StageTotals)] = metrics.snapshot.toList.sortBy { case (stage, _) => stage }
+    val segments: List[String] = stages.zipWithIndex.map { case ((stage, totals), index) =>
+      renderer.stageTitle(stage, index) + " pending=" + totals.pending + " ok=" + totals.ok
+    }
+    (segments :+ ("dropped=" + probe.dropped)).mkString(" ")
 
   private val ticker: Option[StatusTicker] =
     StatusTicker.from(rendererConfig, renderer, () => statusLine)
@@ -44,8 +48,10 @@ final class Orchestrator(config: OrchestratorConfig, registry: PluginRegistry) e
       case Right(selected) => selected
       case Left(error) => throw new IllegalArgumentException(error)
 
+  private val metrics: StageMetrics = new StageMetrics
+
   val context: RuntimeContext[SparkSession] =
-    RuntimeContext(queue, sparkRuntime, sparkRuntime, probe, RuntimeSettings(Map.empty[String, String]), () => stopping.get())
+    RuntimeContext(queue, sparkRuntime, sparkRuntime, metrics, probe, RuntimeSettings(Map.empty[String, String]), () => stopping.get())
 
   def start(): Unit =
     ticker.foreach(_.start())

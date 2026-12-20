@@ -53,3 +53,8 @@ final class ConsoleRendererSpec extends AnyFunSuite:
   test("an event after a frame keeps the advanced spinner"):
     val text: String = output(renderer => { renderer.frame(1); renderer.render(event) }, RendererConfig(animated = true, color = false, width = 120))
     assert(!text.contains("| "))
+
+  test("stage titles get distinct stable colours by index"):
+    val renderer: ConsoleRenderer = new ConsoleRenderer(RendererConfig(animated = true, color = true, width = 120), new PrintStream(new ByteArrayOutputStream()))
+    assert(renderer.stageTitle("ingestion", 0) != renderer.stageTitle("enrichment", 1))
+    assert(renderer.stageTitle("ingestion", 0) == renderer.stageTitle("ingestion", 0))

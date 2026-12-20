@@ -26,7 +26,9 @@ final class EnrichmentPlugin extends PipelinePlugin[SparkSession]:
       context.probe.emit(name, LogLevel.Info, "replayed " + app.replay.size + " unenriched bronze items")
       while !context.stopping() do
         try
+          context.metrics.pending(name, context.queue.size.toLong)
           val polled = service.runOnce(Instant.now())
+          context.metrics.ok(name, polled.merged.toLong)
           context.probe.emit(name, LogLevel.Info, "poll merged " + polled.merged + " enriched units (" + polled.enriched + " enriched, " + polled.failed + " failed)")
         catch case error: Exception => context.probe.emit(name, LogLevel.Error, "poll iteration failed: " + error.getMessage)
         Thread.sleep(Math.max(1L, app.pollMillis))

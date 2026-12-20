@@ -11,6 +11,7 @@ trait Queue[A]:
   def publish(value: A, timeout: FiniteDuration): Boolean
   def poll(max: Int): List[Queued[A]]
   def commit(item: Queued[A]): Unit
+  def size: Int
 
 trait SessionProvider[S]:
   def session(): S
@@ -32,6 +33,7 @@ final case class RuntimeContext[S](
     queue: Queue[String],
     sessions: SessionProvider[S],
     objectStore: ObjectStoreConfigurator,
+    metrics: StageMetrics,
     probe: LogProbe,
     settings: RuntimeSettings,
     stopping: () => Boolean

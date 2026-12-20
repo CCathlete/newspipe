@@ -16,7 +16,10 @@ final class IdentityGroupingPlugin extends PipelinePlugin[SparkSession]:
     container = Some(app)
     while !context.stopping() do
       app.service.runOnce() match
-        case Right(count) => context.probe.emit(name, LogLevel.Info, "grouped " + count + " identity groups")
+        case Right(count) =>
+          context.metrics.pending(name, 0L)
+          context.metrics.ok(name, count.toLong)
+          context.probe.emit(name, LogLevel.Info, "grouped " + count + " identity groups")
         case Left(error) => context.probe.emit(name, LogLevel.Warn, "grouping failed: " + error)
       Thread.sleep(Math.max(1L, app.pollMillis))
 

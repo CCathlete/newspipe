@@ -7,8 +7,6 @@ import java.nio.file.Paths
 
 final case class EnvConfig(
     pollIntervalSeconds: Long,
-    bronzePath: String,
-    silverPath: String,
     silverContentPath: String,
     goldPath: String,
     s3Endpoint: String,
@@ -40,8 +38,6 @@ object Env:
 
     EnvConfig(
       pollIntervalSeconds = pickLong("NEWSPIPE_POLL_INTERVAL_SECONDS", cfg.getLong("poll-interval-seconds")),
-      bronzePath = pick("NEWSPIPE_BRONZE_PATH", cfg.getString("bronze.path")),
-      silverPath = pick("NEWSPIPE_SILVER_PATH", cfg.getString("silver.path")),
       silverContentPath = pick("NEWSPIPE_SILVER_CONTENT_PATH", if cfg.hasPath("silver.content-path") then cfg.getString("silver.content-path") else "s3a://lakehouse/silver/content"),
       goldPath = pick("NEWSPIPE_GOLD_PATH", cfg.getString("gold.path")),
       s3Endpoint = pick("NEWSPIPE_S3_ENDPOINT", cfg.getString("s3.endpoint")),

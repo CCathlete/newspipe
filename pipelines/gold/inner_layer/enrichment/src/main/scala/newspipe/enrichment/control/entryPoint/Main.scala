@@ -1,6 +1,6 @@
 package newspipe.enrichment.control.entryPoint
 
-import newspipe.contract.{MapObjectStore, RuntimeContext, RuntimeSettings, SessionProvider, StandaloneQueue, StderrProbe}
+import newspipe.contract.{MapObjectStore, RuntimeContext, RuntimeSettings, SessionProvider, StageMetrics, StandaloneQueue, StderrProbe}
 import newspipe.enrichment.plugin.EnrichmentPlugin
 import org.apache.spark.sql.SparkSession
 
@@ -14,6 +14,7 @@ object Main:
       new StandaloneQueue[String](1024),
       sessions,
       objectStore,
+      new StageMetrics,
       new StderrProbe,
       RuntimeSettings(Map.empty[String, String]),
       () => false

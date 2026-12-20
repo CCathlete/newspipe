@@ -24,6 +24,8 @@ final class StandaloneQueue[A](capacity: Int) extends Queue[A]:
 
   def commit(item: Queued[A]): Unit = ()
 
+  def size: Int = buffer.size
+
 final class StderrProbe extends LogProbe:
   def emit(source: String, level: LogLevel, message: String): Unit =
     System.err.println(source + " " + level.toString + " " + message)

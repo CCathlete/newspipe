@@ -1,15 +1,15 @@
 package newspipe.enrichment.control.dependencyInjection
 
-import newspipe.enrichment.application.ports.{Analyzer, BronzeMergeSink, GoldSink, LanguageDetector, RawConsumer, SilverSink, Summarizer}
+import newspipe.enrichment.application.ports.{Analyzer, GoldSink, LanguageDetector, RawConsumer, Summarizer}
 import newspipe.enrichment.application.services.{EnrichmentService, ReadinessGate}
 import newspipe.contract.RuntimeContext
 import newspipe.enrichment.domain.models.RssItem
 import newspipe.enrichment.infrastructure.analyzers.{GazetteerEntities, GazetteerGeoArea, KeywordTopics, LeadSummary, LexiconSentiment, LinguaLanguageDetector, RuleUrgency, SimHashFingerprint}
-import newspipe.enrichment.infrastructure.bronze.{DeltaEnrichmentSink, HttpObjectStoreReadinessProbe}
+import newspipe.enrichment.infrastructure.bronze.HttpObjectStoreReadinessProbe
 import newspipe.enrichment.infrastructure.env.EnvConfig
 import newspipe.enrichment.infrastructure.gold.DeltaGoldSink
 import newspipe.enrichment.infrastructure.queue.{QueueRawConsumer, ReplayingRawConsumer}
-import newspipe.enrichment.infrastructure.silver.{DeltaSilverSink, SilverContentReplay}
+import newspipe.enrichment.infrastructure.silver.SilverContentReplay
 import org.apache.spark.sql.SparkSession
 
 import scala.concurrent.duration.*
@@ -31,10 +31,8 @@ final class AppContainer(env: EnvConfig, context: RuntimeContext[SparkSession]):
     new GazetteerGeoArea(),
     new SimHashFingerprint()
   )
-  val bronze: BronzeMergeSink = new DeltaEnrichmentSink(spark, env.bronzePath)
-  val silver: SilverSink = new DeltaSilverSink(spark, env.silverPath)
-  val gold: GoldSink = new DeltaGoldSink(spark, env.silverPath, env.goldPath)
-  val service: EnrichmentService = new EnrichmentService(consumer, detector, analyzers, summarizer, bronze, silver, gold, context.probe)
+  val gold: GoldSink = new DeltaGoldSink(spark, env.goldPath)
+  val service: EnrichmentService = new EnrichmentService(consumer, detector, analyzers, summarizer, gold, context.probe)
   val readiness: ReadinessGate = new ReadinessGate(
     List(new HttpObjectStoreReadinessProbe(env.s3Endpoint, env.s3Bucket, 3000)),
     maxWait = 60.seconds,

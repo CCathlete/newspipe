@@ -48,7 +48,7 @@ final class StorageSpec extends AnyFunSuite with BeforeAndAfterAll:
     val goldPath: String = root + "/gold"
     val bronze: DeltaEnrichmentSink = new DeltaEnrichmentSink(spark, bronzePath)
     val silver: DeltaSilverSink = new DeltaSilverSink(spark, silverPath)
-    val gold: DeltaGoldSink = new DeltaGoldSink(spark, silverPath, goldPath)
+    val gold: DeltaGoldSink = new DeltaGoldSink(spark, goldPath)
     val units: List[BronzeUnit] = List(unit("a"), unit("b"))
 
     assert(bronze.merge(units) == 2)

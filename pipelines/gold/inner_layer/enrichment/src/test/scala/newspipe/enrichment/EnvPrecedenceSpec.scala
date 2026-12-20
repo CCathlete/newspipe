@@ -14,8 +14,6 @@ class EnvPrecedenceSpec extends AnyFunSpec with Matchers:
   private val configText: String = List(
     "newspipe {",
     "  poll-interval-seconds = 300",
-    "  bronze { path = \"s3a://lakehouse/bronze/enrichment\" }",
-    "  silver { path = \"s3a://lakehouse/silver/enrichment\" }",
     "  gold { path = \"s3a://lakehouse/gold/enrichment\" }",
     "  s3 {",
     "    endpoint = \"http://conf:9000\"",
@@ -33,14 +31,12 @@ class EnvPrecedenceSpec extends AnyFunSpec with Matchers:
     it("falls back to the conf file when no .env key is present") {
       val env = Env.load(cfg, DotEnv(Map.empty, None))
       env.s3Endpoint shouldBe "http://conf:9000"
-      env.bronzePath shouldBe "s3a://lakehouse/bronze/enrichment"
     }
     it("prefers a .env value over the conf file") {
       Env.load(cfg, DotEnv(Map("NEWSPIPE_S3_ENDPOINT" -> "http://dotenv:9000"), None)).s3Endpoint shouldBe "http://dotenv:9000"
     }
     it("reads the storage paths from conf and from .env") {
       val env = Env.load(cfg, DotEnv(Map("NEWSPIPE_GOLD_PATH" -> "s3a://dotenv/gold"), None))
-      env.silverPath shouldBe "s3a://lakehouse/silver/enrichment"
       env.goldPath shouldBe "s3a://dotenv/gold"
     }
     it("reads the boolean tier through the same precedence") {

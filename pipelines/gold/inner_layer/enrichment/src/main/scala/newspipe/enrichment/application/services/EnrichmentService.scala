@@ -15,8 +15,6 @@ final class EnrichmentService(
     detector: LanguageDetector,
     analyzers: List[Analyzer],
     summarizer: Summarizer,
-    bronze: BronzeMergeSink,
-    silver: SilverSink,
     gold: GoldSink,
     probe: LogProbe
 ):
@@ -25,13 +23,11 @@ final class EnrichmentService(
   def runOnce(now: Instant): PollReport =
     val items: List[RssItem] = consumer.poll().distinctBy(item => BronzeUnit.idFor(item))
     val units: List[BronzeUnit] = items.flatMap(item => enrich(item, now).toOption)
-    val merged: Int = bronze.merge(units)
-    val normalized: Int = silver.normalize(units)
     val aggregated: Int = gold.aggregate(units)
     consumer.commit()
     val failed: Int = items.size - units.size
-    probe.emit("enrichment", LogLevel.Info, "poll wrote bronze=" + merged + " silver=" + normalized + " gold=" + aggregated + " failed=" + failed)
-    PollReport(merged, units.size, failed)
+    probe.emit("enrichment", LogLevel.Info, "poll wrote gold=" + aggregated + " failed=" + failed)
+    PollReport(aggregated, units.size, failed)
 
   private def enrich(item: RssItem, now: Instant): Either[String, BronzeUnit] =
     val text: String = truncate(item.title + "\n" + item.description)

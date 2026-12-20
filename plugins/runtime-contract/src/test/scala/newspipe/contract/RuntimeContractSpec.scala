@@ -15,6 +15,7 @@ final class RuntimeContractSpec extends AnyFunSuite:
       items.dropInPlace(max)
       taken.zipWithIndex.map { case (value, index) => Queued(index.toLong, value) }
     def commit(item: Queued[String]): Unit = ()
+    def size: Int = items.size
 
   private final class StubProbe extends LogProbe:
     val lines: scala.collection.mutable.ArrayBuffer[String] = scala.collection.mutable.ArrayBuffer.empty[String]
@@ -43,7 +44,7 @@ final class RuntimeContractSpec extends AnyFunSuite:
     val sessions: SessionProvider[String] = new SessionProvider[String]:
       def session(): String = "spark-handle"
     val objectStore: StubObjectStore = new StubObjectStore
-    val context: RuntimeContext[String] = RuntimeContext(new StubQueue, sessions, objectStore, new StubProbe, RuntimeSettings(Map.empty[String, String]), () => false)
+    val context: RuntimeContext[String] = RuntimeContext(new StubQueue, sessions, objectStore, new StageMetrics, new StubProbe, RuntimeSettings(Map.empty[String, String]), () => false)
     assert(context.sessions.session() == "spark-handle")
     context.objectStore.configure("http://localhost:9000", true, "minioadmin", "minioadminpassword")
     assert(objectStore.calls == List("http://localhost:9000:true:minioadmin:minioadminpassword"))
