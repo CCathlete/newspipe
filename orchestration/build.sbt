@@ -35,6 +35,8 @@ lazy val root = (project in file("."))
       "newspipe" %% "newspipe-logger" % "0.1.0",
       "newspipe" %% "newspipe-ingestion" % "0.2.0-SNAPSHOT",
       "newspipe" %% "newspipe-enrichment" % "0.2.0-SNAPSHOT",
+      "newspipe" %% "newspipe-identity-grouping" % "0.1.0",
+      "newspipe" %% "newspipe-to-silver" % "0.1.0",
       "ch.qos.logback" % "logback-classic" % "1.5.8",
       // S3A ships Provided in the pipelines; the orchestrator hosts their one
       // JVM now, so it must carry the same jar on its runtime classpath

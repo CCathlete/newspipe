@@ -11,7 +11,7 @@ final class PluginRegistrySpec extends AnyFunSuite:
     def stop(): Unit = ()
 
   test("the default registry names both pipelines"):
-    assert(PluginRegistry.default.names == List("ingestion", "enrichment"))
+    assert(PluginRegistry.default.names == List("ingestion", "enrichment", "identity-grouping", "to-silver"))
 
   test("selection preserves order and rejects an unknown plugin"):
     val registry: PluginRegistry = new PluginRegistry(List(

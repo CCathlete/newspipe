@@ -15,8 +15,10 @@ modules=(
   plugins/queue
   plugins/spark-runtime
   plugins/logger
-  pipelines/ingestion
-  pipelines/enrichment
+  pipelines/bronze/between_layers/ingestion
+  pipelines/bronze/inner_layer/identity_grouping
+  pipelines/bronze/between_layers/to_silver
+  pipelines/gold/inner_layer/enrichment
 )
 
 for module in "${modules[@]}"; do
