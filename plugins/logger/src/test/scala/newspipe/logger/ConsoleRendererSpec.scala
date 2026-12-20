@@ -49,3 +49,7 @@ final class ConsoleRendererSpec extends AnyFunSuite:
   test("detect clamps a too-narrow COLUMNS to the default width"):
     assert(RendererConfig.detect(None, Map("COLUMNS" -> "10")).width == 120)
     assert(RendererConfig.detect(None, Map.empty[String, String]).width == 120)
+
+  test("an event after a frame keeps the advanced spinner"):
+    val text: String = output(renderer => { renderer.frame(1); renderer.render(event) }, RendererConfig(animated = true, color = false, width = 120))
+    assert(!text.contains("| "))

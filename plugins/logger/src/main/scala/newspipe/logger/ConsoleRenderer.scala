@@ -25,10 +25,11 @@ object RendererConfig:
 
 final class ConsoleRenderer(config: RendererConfig, out: PrintStream) extends AutoCloseable:
   private var status: String = ""
+  private var lastTick: Int = 0
 
   def render(event: LogEvent): Unit = synchronized {
     val line: String = format(event)
-    if config.animated then out.print("\r\u001b[2K" + line + "\n" + statusFrame(0))
+    if config.animated then out.print("\r\u001b[2K" + line + "\n" + statusFrame(lastTick))
     else out.println(line)
     out.flush()
   }
@@ -36,6 +37,7 @@ final class ConsoleRenderer(config: RendererConfig, out: PrintStream) extends Au
   def status(text: String): Unit = synchronized { status = text }
 
   def frame(tick: Int): Unit = synchronized {
+    lastTick = tick
     if config.animated then
       out.print(statusFrame(tick))
       out.flush()
