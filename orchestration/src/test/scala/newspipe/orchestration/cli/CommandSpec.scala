@@ -14,8 +14,8 @@ final class CommandSpec extends AnyFunSuite:
     assert(Command.parse(List("infra", "status")) == Right(Command.Infra(InfraAction.Status)))
 
   test("all selects both plugins in registry order"):
-    assert(RunSelection.All.pluginNames == List("ingestion", "enrichment"))
-    assert(RunSelection.Ingestion.pluginNames == List("ingestion"))
+    assert(RunSelection.All.pluginNames == List("ingestion", "identity-grouping", "to-silver", "enrichment"))
+    assert(RunSelection.Ingestion.pluginNames == List("ingestion", "identity-grouping", "to-silver"))
     assert(RunSelection.Enrichment.pluginNames == List("enrichment"))
 
   test("missing and unknown arguments report the usage"):

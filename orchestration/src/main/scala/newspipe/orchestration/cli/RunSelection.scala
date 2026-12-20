@@ -3,10 +3,12 @@ package newspipe.orchestration.cli
 enum RunSelection:
   case Ingestion, Enrichment, All
 
-  def pluginNames: List[String] = this match
-    case RunSelection.Ingestion => List("ingestion")
-    case RunSelection.Enrichment => List("enrichment")
-    case RunSelection.All => List("ingestion", "enrichment")
+  def flow: Flow = this match
+    case RunSelection.Ingestion => Flow.ingestion
+    case RunSelection.Enrichment => Flow.enrichment
+    case RunSelection.All => Flow.all
+
+  def pluginNames: List[String] = flow.pipelines
 
 object RunSelection:
   def parse(token: String): Either[String, RunSelection] = token match

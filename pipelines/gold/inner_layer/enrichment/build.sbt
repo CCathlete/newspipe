@@ -45,3 +45,9 @@ lazy val root = (project in file("."))
       "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
     )
   )
+
+// Standalone `sbt run`: fork Spark with the same module opens as the tests,
+// and put the Provided Spark/Hadoop jars on the run classpath.
+run / fork := true
+run / javaOptions ++= (Test / javaOptions).value
+run / fullClasspath := (Compile / fullClasspath).value
